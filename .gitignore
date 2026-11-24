@@ -1,8 +1,6 @@
 # Binaries
-epikh_client
-epikh_server
-epikh_client.debug
-epikh_server.debug
+myFractal
+myFractal.debug
 crit_tests
 
 # Debug / test objects and coverage data
