@@ -1,0 +1,49 @@
+##
+## EPITECH PROJECT, 2026
+## .clang-format
+## File description:
+## Arcamb's default .clang-format config file! !^o.o^!
+##
+
+Language: Cpp
+BasedOnStyle: Google
+Standard: Latest
+
+# ~~~~~~~~~~~~~~ indentation ~~~~~~~~~~~~~~
+IndentWidth: 4
+AccessModifierOffset: -4        # public:/private: align with the class keyword
+ColumnLimit: 80
+IndentPPDirectives: BeforeHash
+PPIndentWidth: 4
+
+# ~~~~~~~~~~~~~~~~ braces ~~~~~~~~~~~~~~~~~
+BreakBeforeBraces: Custom
+BraceWrapping:
+    AfterFunction: true         # int f()\n{
+    AfterClass: false           # class A {
+    AfterStruct: false
+    AfterNamespace: false
+    AfterControlStatement: Never  # if (x) {
+    BeforeElse: false           # } else {
+    SplitEmptyFunction: false   # allows int f()\n{}
+InsertBraces: true              # adds braces to unbraced if/for/while (clang-format 15+)
+
+# ~~~~~~~~~~~~~~ one-liners ~~~~~~~~~~~~~~~
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: Inline   # only tiny methods inside class bodies
+
+# ~~~~~~~~~~~~~~~ pointers ~~~~~~~~~~~~~~~~
+PointerAlignment: Right          # int *p
+DerivePointerAlignment: false   # don't guess from existing code, always enforce
+
+# ~~~~~~~~~~~~~~~ includes ~~~~~~~~~~~~~~~~
+SortIncludes: CaseSensitive     # alphabetical sort inside each block
+IncludeBlocks: Regroup          # one block per category below
+IncludeCategories:
+    - Regex: '^["'']'           # "Project/Header.hpp" or 'Project/Header.hpp'
+      Priority: 1
+      SortPriority: 1
+    - Regex: '^<'               # <system> and <library> headers
+      Priority: 2
+      SortPriority: 2

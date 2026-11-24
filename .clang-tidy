@@ -1,0 +1,53 @@
+##
+## EPITECH PROJECT, 2026
+## .clang-tidy
+## File description:
+## Arcamb's default .clang-tidy config file! !^o.o^!
+##
+
+HeaderFileExtensions:         ['hpp']
+ImplementationFileExtensions: ['cpp']
+FormatStyle:                  file
+InheritParentConfig:          false
+HeaderFilterRegex:  '.*'
+CheckOptions:
+    readability-identifier-naming.ClassCase: CamelCase
+    readability-identifier-naming.FunctionCase: camelBack
+    readability-identifier-naming.VariableCase: camelBack
+    readability-identifier-naming.PrivateMemberSuffix: '_'
+    readability-identifier-naming.ConstantCase: UPPER_CASE
+    readability-identifier-naming.LocalConstantCase: camelBack
+Checks:
+    - '-*'
+# ~~~~~~~~~~~~~~~~~~ general ~~~~~~~~~~~~~~~~~~~
+    - 'bugprone-*'
+    - 'clang-diagnostic-*' # clang's default diagnostics (same as compiling basically)
+    - 'misc-*' # Checks that we didn’t have a better category for.
+    - 'modernize-*' # Checks that advocate usage of modern (currently “modern” means “C++11”) language constructs.
+    - 'performance-*' # Checks that target performance-related issues.
+    - 'portability-*' # Checks that target portability-related issues that don’t relate to any particular coding style.
+    - 'readability-*' # Checks that target readability-related issues that don’t relate to any particular coding style.
+# ~~~~~~~~~~~~~~ standard related ~~~~~~~~~~~~~~
+    - 'clang-analyzer-*' # Clang Static Analyzer checks.
+    - 'cert-*' # Checks related to CERT Secure Coding Guidelines.
+    - 'cppcoreguidelines-*' # Checks related to C++ Core Guidelines.
+    - 'google-*' # Checks related to Google coding conventions.
+    #//DANGER - 'fuchsia-*' # Checks related to Fuchsia coding conventions. -> ACTUAL MASOCHISM FLAG
+# ~~~~~~~~~~~~~~~~~~~ extras ~~~~~~~~~~~~~~~~~~~
+#         ~~~~~~~~~~ abseil ~~~~~~~~~~~~
+    # - 'abseil-*' # Checks related to Abseil library. -> the extra cool google extension
+#         ~~~~ parallel programming ~~~~
+    # - 'altera-*' # Checks related to OpenCL programming for FPGAs. -> cool as hell parallel programming framework
+    # - 'concurrency-*' # Checks related to concurrent programming (including threads, fibers, coroutines, etc.).
+#         ~~~~~~~~~~~ boost ~~~~~~~~~~~~
+    # - 'boost-*' ## Checks related to Boost library. -> MATH AND GRAPHICS AND UNIT TESTS WHOPEEE; yes yes YES
+#         ~~~~~~ recommended flags ~~~~~    
+    # - '-bugprone-easily-swappable-parameters'
+# ~~~~~~~~~~~~~~~~~ blacklist ~~~~~~~~~~~~~~~~~~
+    - '-modernize-use-trailing-return-type' # ugly and uses auto
+    - '-modernize-use-auto' # uses auto
+    # - '-cppcoreguidelines-avoid-c-arrays' # C-arrays are better in epitech standard
+    # - '-modernize-avoid-c-arrays' # C-arrays are better in epitech standard
+    - '-google-runtime-int' # removes int type replacement because in epitech int typing follows a logic
+    # - '-cppcoreguidelines-pro-bounds-array-to-pointer-decay' # c style arrays are only used for constants, there is no risk here
+    # - '-cppcoreguidelines-pro-bounds-pointer-arithmetic' # epitech students knwo the risks of pointer arithmetics
