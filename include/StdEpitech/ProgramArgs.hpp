@@ -10,10 +10,24 @@
     #include <vector>
     #include <string>
 
+/**
+ * @class ProgramArgs
+ *
+ * @brief RAII wrapper for argc/argv
+ *
+ * inheritance from std::vector that can construct with argc and argv
+ */
 class ProgramArgs : public std::vector<std::string> {
 public:
     ProgramArgs() = default;
-    ProgramArgs(int arg, char **argv);
+    /**
+     * @brief constructor for the ProgramArgs class
+     *
+     * stores the argv into the ProgramArgs class
+     * 
+     * @see std::vector
+     */
+    ProgramArgs(int argc, char **argv);
 };
 
 #endif /* PROGRAMARGS_ */

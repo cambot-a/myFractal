@@ -19,7 +19,9 @@ inline constexpr int EPI_FUNC_FAILURE = -1;
 inline constexpr int EPI_FUNC_SUCCESS = 0;
 
 /**
- * \def WARN_FEATURE warns user that the program used an unfinished feature
+ * \def WARN_FEATURE
+ * 
+ * @brief warns user that the program used an unfinished feature
  *
  * this macro should be called anywhere some code should be executed but has
  * not been developped yet, usually code defined in a '//TODO'. This issues a
