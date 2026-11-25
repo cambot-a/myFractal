@@ -114,7 +114,7 @@ include/                  headers
   ...                     other header files
 src/                      the source files and main
   SharedSrc/*.cpp         potential library code
-  [Category_name]/*.cpp   program sources stored in categories
+  MyFractal/*.cpp         program sources stored in categories
   main.cpp                the main
 libs/                     the author's personal static and dynamic libraries
 tests/                    unit and functional tests
