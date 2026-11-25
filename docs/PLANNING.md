@@ -36,9 +36,10 @@ Every option is optional. The default view shows the whole Mandelbrot set.
 | `-t`, `--threads=t` | number of worker threads | auto (2) |
 | `-i`, `--image=NAME` | write one frame to `NAME.ppm`, no window | `out.ppm` |
 
-1.  The size of the physical screen, or 1920x1080 when there is no display.
-2.  `std::thread::hardware_concurrency()`; the fallback when it returns 0 is
-    TBD.
+auto 1. 
+The size of the physical screen, or 1920x1080 when there is no display.
+auto 2.
+`std::thread::hardware_concurrency()`; the fallback when it returns 0 is TBD.
 
 The program exits with code 84 when:
 -   `w`, `h` or `t` is 0 (upper bounds TBD, see 'Pitfalls');
