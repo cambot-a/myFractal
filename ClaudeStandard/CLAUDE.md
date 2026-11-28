@@ -358,10 +358,13 @@ an order; they only show the kind of things that came up.
 
 ### 3.1 What a DFD is
 
-A DFD (Data Flow Diagram) is **class construction documentation**, not
-program documentation. It describes what happens to the data inside a complex
-constructor: which inputs it starts from, which intermediary values are
-derived, which fields it ends up with, and how those fields are then used.
+A DFD (Data Flow Diagram) describes how data is transformed, as a mermaid
+flowchart. It covers one of two scopes, chosen by the user:
+-   **a class construction**: what happens to the data inside a complex
+    constructor: which inputs it starts from, which intermediary values are
+    derived, which fields it ends up with, and how those fields are then used;
+-   **a program**: how the program's data is transformed through its
+    execution, from its arguments to its output.
 
 It only shows data transformations. It is a broad clarification: data that is
 out of the scope of the main transformation (sub-features, internal workings
@@ -374,63 +377,134 @@ The user writes DFDs. Claude reviews them and may offer an empty template
 
 ### 3.2 Location and naming
 
--   `docs/DFDs/<ClassName>_class_DFD.md`.
+-   `docs/DFDs/<Name>_DFD.md`, where `<Name>` is the class or the program the
+    DFD describes.
+-   A Markdown file holding the header, the title, the legend and a single
+    ` ```mermaid ` block with the diagram, so GitHub and VS Code render it.
 -   They live in `docs/` so they are committed and stay out of the root.
 -   "DFD" is the existing concept the files refer to; do not make up another
     name.
 
 ### 3.3 Header and legend
 
-```markdown
+````markdown
 <!--
 -- EPITECH PROJECT, <current_year>
--- <ClassName>_class_DFD.md
+-- <Name>_DFD.md
 -- File description:
--- describes how <ClassName>::<ClassName>() creates its fields
--- using the DFD format (Data Flow Diagram)
+-- describes how <Name> transforms its data using the DFD format
+-- (Data Flow Diagram) with mermaid
 -->
 
-# <ClassName> construction Data Flow Diagram (DFD) :
+# <Name> Data Flow Diagram (DFD) :
 
 ## Legend
-The goal of this document is to lay out a Class's field construction as
-extensively as possible by representing how data is transformed in the code.
+The goal of this document is to lay out a program's (or a class's) variable
+construction as extensively as possible by representing how data is
+transformed in the code.
 
-Since this is only broad clarification, some data is irrelevant to it, usually
-things that are being left out are items out of the scope of the main data
-transform, like sub features.
+Since this is only broad clarification, some data/processes are irrelevant to
+it, usually things that are being left out are items out of the scope of the
+main data transform, like sub features.
+
+This document is read as an ordered list of Nodes that each represent a
+variable and its origins in a vertical graph fashion.
+
+```mermaid
+flowchart TD
+
+ORIGIN{"ORIGIN"}
 ...
+```
+````
 
-This document is read as an ordered list of Nodes that each represent a variable
-and its origins in a vertical graph fashion.
+For a class construction, the description line says
+`describes how <Name>::<Name>() creates its fields ...` instead.
+
+This description is only a template for the DFDs Claude writes (templates,
+3.6); the user words their own description as they want.
+
+### 3.4 Graph format
+
+The diagram is a `flowchart TD` (top-down). It starts from an
+`ORIGIN{"ORIGIN"}` node linked to the first transformations.
+
+Every label is quoted, `["..."]` and `{"..."}`: mermaid rejects characters
+such as `(` in an unquoted label.
+
+Shapes:
+-   **Variable** (a node): a rectangle labelled `["<Type> : <name>"]`:
+
+    ```
+    args["ProgramArgs : args"]
+    ```
+-   **Object whose members matter**: a `subgraph` with the same label, its
+    members as variables inside it. A member's id is `<object>_<member>`, so
+    members of two objects never share a mermaid node, and its label is
+    `["<Type> : <member>"]`. In comments and calls, a member is written
+    `<object>.<member>` (`%% deps: config.width`):
+
+    ```
+    subgraph config["Config : config"]
+      config_width["std::size_t : width"]
+      config_height["std::size_t : height"]
+    end %% /config
+    ```
+-   **Initial value**: a variable or member with a fixed initial value shows
+    it in its label: `["<Type> : <name> = <value>"]`
+    (`["std::vector<double> : topLeft = -2, -2"]`).
+-   **Transformation**: a diamond holding the single call that produces the
+    variable, **with its arguments written out**:
+    `<id>{"<Class>(depA, depB)"}`, `<id>{"depA.getSomething()"}`. Every dep
+    has an arrow into the diamond, and the diamond has an arrow to the
+    variable it produces.
+-   **Transformation ids**: `<Class>_ctor` for a constructor
+    (`ThreadPool_ctor`), `<Class>_<method>` for a method
+    (`ScreenPortion_translate`). A constructor that does something specific
+    gets a suffix naming what it does (`ScreenPortion_ctor_init`, which
+    creates a base for the class).
+
+Each variable is written as a block: the shape, its metadata as `%%`
+comments, the edges of its transformation, and a closing comment that repeats
+the shape line exactly:
+
+```
+<name>["<Type> : <name>"]
+  %% deps:
+  %%  depA
+  %%  depB
+  %% trans:
+  depA --> <id>
+  depB --> <id>
+  <id>{"<Class>(depA, depB)"}
+  <id> --> <name>
+  %% brief: <a brief description>
+  %% docstring: <docstring>
+%% /<name>["<Type> : <name>"]
 ```
 
-### 3.4 Node format
-
-```
-<node_name>
-type: [the literal type of the variable]
-deps: [other variables (nodes) used to produce this one]
-trans: [single function used to extract the variable (can be documented in parenthesis)]
-brief: [a brief description]
-docstring: [docstring]
-</node_name>
-```
-
--   Every field may continue on the next lines (multi-line docstrings, lists).
--   `/` means "none" (e.g. `deps: /` for a starting node).
+-   All four fields are kept. `trans:` introduces the edges listed right under
+    it, which are the transformation.
+-   Edges: one line per dep into the diamond (arrows may be aligned with
+    spaces), then the diamond declared alone, then the edge to the variable.
+    When the whole declaration is short enough, a one-liner is also
+    accepted: `args --> FractalArgs_ctor{"FractalArgs(args)"} --> fractalArgs`.
+-   `deps` is either on one line (`%% deps: depA, depB`), or one per line
+    under an empty `%% deps:`, each indented with two spaces after the `%%`
+    and with no commas.
+-   Every field may continue on the next `%%` lines (long `deps`, multi-line
+    docstrings, lists); node connections may be split over several lines.
+-   80 columns is a soft limit in DFDs: a label may go past it.
+-   `/` means "none" (e.g. `%% deps: /` for a starting node).
 -   One node = one variable. The node name is the variable name (camelCase);
     constants use UPPER_CASE names.
--   The closing tag repeats the node name exactly (`</nodeName>`, never
-    `</node_name>`): it keeps the file consistent and lets nodes be found or
-    parsed reliably (search, scripts).
--   `type` is the real C++ type (`std::size_t`, `std::string`,
+-   The closing comment repeats the shape line exactly
+    (`%% /<name>["<Type> : <name>"]`): it keeps the file consistent and lets
+    nodes be found or parsed reliably (search, scripts).
+-   `<Type>` is the real C++ type (`std::size_t`, `std::string`,
     `std::vector<std::string>`, class names).
--   `deps` only lists other nodes.
--   `trans` is a single call that produces the variable, **with its arguments
-    written out**, and those arguments are exactly the `deps`
-    (`<Class>(depA, depB)`, `depA.getSomething()`). Use `.` on objects, not
-    `->`.
+-   `deps` only lists other nodes, and they are exactly the arguments of the
+    call in the transformation. Use `.` on objects, not `->`.
 -   `docstring` of a class-typed node may list what the class contains: its
     members, methods with signatures and a short description, nested helper
     classes, rules that apply to it, `TBD` for signatures not decided yet,
@@ -440,38 +514,51 @@ docstring: [docstring]
 
 ### 3.5 Sections
 
-All sections are optional, and their names only have to be understandable.
-A typical DFD uses, in this order:
+Sections are `subgraph` blocks, opened and closed with a banner comment
+padded with `%` to exactly 80 columns:
 
-1.  the target fields: the list of the fields the constructor must produce, as
-    bare tags (`<fieldA>`, `<fieldB>`);
-2.  the starting nodes: the raw inputs, as bare tags;
-3.  the preliminary transformations: the full nodes of the inputs and of the
-    first objects built from them;
-4.  the intermediary transformations: every node between the preliminary
+```
+subgraph <section> %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% <section>
+...
+end %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% /<section>
+```
+
+All sections are optional. Section names are snake_case (`cli_parse`,
+`thread_pool`); a class name inside one keeps its case
+(`ScreenPortion_construction`).
+A typical class construction DFD uses, in this order:
+
+1.  the starting nodes: the raw inputs;
+2.  the preliminary transformations: the inputs and the first objects built
+    from them;
+3.  the intermediary transformations: every node between the preliminary
     objects and the target fields, including the target fields themselves;
-5.  the usage of the target fields after construction (e.g. in the method
+4.  the usage of the target fields after construction (e.g. in the method
     that uses them, if there is one).
 
-The user may also keep a changelog of `[edit n : ...]` markers at the top while
-a review is in progress, and remove it once the review is done.
+A program DFD follows the stages of the program instead (e.g. argument
+parsing, generation, output).
+
+The user may also keep a changelog of `[edit n : ...]` markers at the top of
+the Markdown file, above the diagram, while a review is in progress, and
+remove it once the review is done.
 
 ### 3.6 Empty template Claude may offer
 
-Only the skeleton: header, legend, node format, the section headings, and in
-each section an empty node such as:
+Only the skeleton: header, title, legend, the ` ```mermaid ` block with
+`flowchart TD` and `ORIGIN{"ORIGIN"}`, the section subgraphs, and in each
+section an empty node block such as:
 
 ```
-<node_name>
-type:
-deps:
-trans:
-brief:
-docstring:
-</node_name>
+<name>["<Type> : <name>"]
+  %% deps:
+  %% trans:
+  %% brief:
+  %% docstring:
+%% /<name>["<Type> : <name>"]
 ```
 
-No real node names, types, dependencies or descriptions.
+No real node names, types, dependencies, transformations or descriptions.
 
 ---
 
