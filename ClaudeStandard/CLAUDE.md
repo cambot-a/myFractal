@@ -377,46 +377,42 @@ The user writes DFDs. Claude reviews them and may offer an empty template
 
 ### 3.2 Location and naming
 
--   `docs/DFDs/<Name>_DFD.md`, where `<Name>` is the class or the program the
-    DFD describes.
--   A Markdown file holding the header, the title, the legend and a single
-    ` ```mermaid ` block with the diagram, so GitHub and VS Code render it.
+-   `docs/DFDs/<name>DFD.mermaid`, where `<name>` is the class or the program
+    the DFD describes (`fractalDFD.mermaid`).
+-   A mermaid file: the header, the title and the legend are `%%` comments at
+    the top, then the diagram.
 -   They live in `docs/` so they are committed and stay out of the root.
 -   "DFD" is the existing concept the files refer to; do not make up another
     name.
 
 ### 3.3 Header and legend
 
-````markdown
-<!--
--- EPITECH PROJECT, <current_year>
--- <Name>_DFD.md
--- File description:
--- describes how <Name> transforms its data using the DFD format
--- (Data Flow Diagram) with mermaid
--->
+```
+%%
+%% EPITECH PROJECT, <current_year>
+%% <name>DFD.mermaid
+%% File description:
+%% describes how <Name> transforms its data using the DFD format
+%% (Data Flow Diagram) with mermaid
+%%
 
-# <Name> Data Flow Diagram (DFD) :
+%% # <Name> Data Flow Diagram (DFD) :
+%%
+%% ## Legend
+%% The goal of this document is to lay out a program's (or a class's) variable
+%% construction as extensively as possible by representing how data is
+%% transformed in the code.
+%% Since this is only broad clarification, some data/processes are irrelevant to
+%% it, usually things that are being left out are items out of the scope of the
+%% main data transform, like sub features.
+%% This document is read as an ordered list of Nodes that each represent a
+%% variable and its origins in a vertical graph fashion.
 
-## Legend
-The goal of this document is to lay out a program's (or a class's) variable
-construction as extensively as possible by representing how data is
-transformed in the code.
-
-Since this is only broad clarification, some data/processes are irrelevant to
-it, usually things that are being left out are items out of the scope of the
-main data transform, like sub features.
-
-This document is read as an ordered list of Nodes that each represent a
-variable and its origins in a vertical graph fashion.
-
-```mermaid
 flowchart TD
 
 ORIGIN{"ORIGIN"}
 ...
 ```
-````
 
 For a class construction, the description line says
 `describes how <Name>::<Name>() creates its fields ...` instead.
@@ -539,15 +535,15 @@ A typical class construction DFD uses, in this order:
 A program DFD follows the stages of the program instead (e.g. argument
 parsing, generation, output).
 
-The user may also keep a changelog of `[edit n : ...]` markers at the top of
-the Markdown file, above the diagram, while a review is in progress, and
-remove it once the review is done.
+The user may also keep a changelog of `[edit n : ...]` markers as `%%`
+comments at the top of the file, above the diagram, while a review is in
+progress, and remove it once the review is done.
 
 ### 3.6 Empty template Claude may offer
 
-Only the skeleton: header, title, legend, the ` ```mermaid ` block with
-`flowchart TD` and `ORIGIN{"ORIGIN"}`, the section subgraphs, and in each
-section an empty node block such as:
+Only the skeleton: header, title, legend, `flowchart TD` and
+`ORIGIN{"ORIGIN"}`, the section subgraphs, and in each section an empty node
+block such as:
 
 ```
 <name>["<Type> : <name>"]
