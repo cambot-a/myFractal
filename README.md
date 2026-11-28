@@ -11,7 +11,7 @@ A threaded fractal visualizer
 
 ## Description
 
-**`myFractal [-c|--center=x,y] [-w|--winsize=w,h] [-u|--units-per-pix=n]
+**`myFractal [-c|--center=x,y] [-d|--destsize=w,h] [-z|--zoom=n]
 [-t|--threads=t] [-i|--image=NAME]`** opens a window showing the Mandelbrot
 set, or, with `-i`, writes a single still frame to a `.ppm` file.
 
@@ -76,20 +76,21 @@ make clean / fclean  # remove object files / also remove the binary
 ### Running
 
 ```sh
-./myFractal [-c|--center=x,y] [-w|--winsize=w,h] [-u|--units-per-pix=n]
+./myFractal [-c|--center=x,y] [-d|--destsize=w,h] [-z|--zoom=n]
             [-t|--threads=t] [FLAGS...]
 ```
 
-Every option is optional. The default view (centre and scale) is TBD; it
-shows the whole Mandelbrot set.
+Every option is optional. The default view shows the whole Mandelbrot set
+(its exact frame is TBD).
 
 - `-c|--center=x,y` : the point of the complex plane shown at the centre of
   the view. DEFAULT=TBD
-- `-w|--winsize=w,h` : the size of the window, or of the image with `-i`, in
-  pixels. DEFAULT=the size of the physical screen, or 1920x1080 when there is
-  no display
-- `-u|--units-per-pix=n` : the width of one pixel in the complex plane (the
-  zoom level). DEFAULT=TBD
+- `-d|--destsize=w,h` : the size of the final image: the window, or the image
+  with `-i`, in pixels. DEFAULT=the size of the physical screen, or 1920x1080
+  when there is no display
+- `-z|--zoom=n` : a positive real number that divides the default frame:
+  `2` shows a frame half as wide, `0.5` one twice as wide. DEFAULT=1 (the
+  whole set)
 - `-t|--threads=t` : the number of worker threads.
   DEFAULT=`std::thread::hardware_concurrency()` (fallback TBD)
 
@@ -100,6 +101,7 @@ FLAGS:
 
 The program exits with code `84` when:
 - `w`, `h` or `t` is 0 (upper bounds TBD);
+- `n` is 0 or negative;
 - a value is not a number, or is `nan` or `inf`;
 - the image name is empty;
 - the frame buffer cannot be allocated.
@@ -182,7 +184,7 @@ function to `stderr`. Both are removed before release.
 | Milestone | Dates | Content |
 |---|---|---|
 | `feat/single_threaded_image_generation` | 25-26/11 | single threaded image |
-| `feat/basic_work_stealing` | 29-30/11 | simple work stealing stack |
+| `feat/basic_work_stealing` | 29/11-2/12 | simple work stealing stack |
 | `feat/window_features` | 1-4/12 | zoom, moves, ppm screenshot |
 | midterm audit | 4/12 | 10h30-11h |
 | `perf/sprint` | 6-9/12 | one benchmark and performance cycle |

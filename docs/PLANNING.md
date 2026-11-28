@@ -22,17 +22,18 @@ set, so they can be reused for other fractals or for a ray tracer later.
 ## Usage
 
 ```
-myFractal [-c|--center=x,y] [-w|--winsize=w,h] [-u|--units-per-pix=n]
+myFractal [-c|--center=x,y] [-d|--destsize=w,h] [-z|--zoom=n]
           [-t|--threads=t] [-i|--image=NAME]
 ```
 
-Every option is optional. The default view shows the whole Mandelbrot set.
+Every option is optional. The default view shows the whole Mandelbrot set
+(its exact frame is TBD).
 
 | Option | Meaning | Default |
 |---|---|---|
 | `-c`, `--center=x,y` | centre of the view in the complex plane | TBD |
-| `-w`, `--winsize=w,h` | window size, or image size with `-i` | screen (1) |
-| `-u`, `--units-per-pix=n` | width of one pixel (zoom level) | TBD |
+| `-d`, `--destsize=w,h` | final image size (window, or `-i`) | screen (1) |
+| `-z`, `--zoom=n` | positive real dividing the default frame | 1 |
 | `-t`, `--threads=t` | number of worker threads | auto (2) |
 | `-i`, `--image=NAME` | write one frame to `NAME.ppm`, no window | `out.ppm` |
 
@@ -43,6 +44,7 @@ auto 2.
 
 The program exits with code 84 when:
 -   `w`, `h` or `t` is 0 (upper bounds TBD, see 'Pitfalls');
+-   `n` is 0 or negative;
 -   a value is not a number, or is `nan` or `inf` (`std::stod` and
     `std::from_chars` accept them, so they need explicit handling);
 -   the image name is empty;
@@ -92,7 +94,7 @@ Delivery: 11/12.
 | Milestone | Dates | Content |
 |---|---|---|
 | `feat/single_threaded_image_generation` | 25–26/11 | single threaded image |
-| `feat/basic_work_stealing` | 29–30/11 | simple work stealing stack |
+| `feat/basic_work_stealing` | 29/11–2/12 | simple work stealing stack |
 | `feat/window_features` | 1-4/12 | zoom, movement in window, ppm screenshot |
 | midterm audit | 4/12 | 10h30-11h |
 | `perf/sprint` | 6-9/12 | one benchmark and performance cycle |
