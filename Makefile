@@ -52,9 +52,7 @@ DEBUG_CPPFLAGS += -DDEBUG
 DEBUG_CXXFLAGS += -g3 --coverage
 DEBUG_LDLIBS	=	-lcriterion
 GCOVR_OUT	=	.coverage.txt
-DEBUG_SHARED_OBJ	=	$(addprefix $(DEBUG_OBJ_DIR)/, $(SHARED_OBJ))
-DEBUG_FRACTAL_OBJ	=	$(addprefix $(DEBUG_OBJ_DIR)/, $(FRACTAL_OBJ))
-DEBUG_OBJ	=	$(DEBUG_SHARED_OBJ) $(DEBUG_FRACTAL_OBJ)
+DEBUG_OBJ	=	$(addprefix $(DEBUG_OBJ_DIR)/, $(OBJ))
 TEST_SRC	=	$(sort $(shell find ./tests -type f -name '*.cpp'))
 TESTS_BIN	=	crit_tests
 
