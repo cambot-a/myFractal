@@ -12,6 +12,7 @@
 class ScreenShotRenderer : public AFractalRenderer {
 public:
     using AFractalRenderer::AFractalRenderer;
+    ~ScreenShotRenderer();
     void runRenderer() override;
 };
 

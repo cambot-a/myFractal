@@ -7,10 +7,12 @@
 
 #ifndef FRACTALFLAGS_HPP_
     #define FRACTALFLAGS_HPP_
-    #define IMAGE_FLAG 0x01
-    #define CSFML_FLAG 0X02
+    #include <cstdint>
 
-using FractalFlags = char;
+using FractalFlags = std::int8_t;
+
+inline constexpr FractalFlags IMAGE_FLAG = 0x01;
+inline constexpr FractalFlags CSFML_FLAG = 0x02;
 
 inline constexpr FractalFlags DEFAULT_FRACTAL_FLAGS = CSFML_FLAG;
 

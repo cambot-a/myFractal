@@ -15,8 +15,12 @@ using JobCallback = std::function<void()>;
 class ThreadPool
 {
 public:
-    ThreadPool(std::size_t workerCount);
+    explicit ThreadPool(std::size_t workerCount);
     ~ThreadPool();
+    ThreadPool(const ThreadPool &workerCount) = delete;
+    ThreadPool &operator=(const ThreadPool &workerCount) = delete;
+    ThreadPool(ThreadPool &&workerCount) = delete;
+    ThreadPool &operator=(ThreadPool &&workerCount) = delete;
     void post(JobCallback &job);
     void join();
 private:

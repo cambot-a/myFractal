@@ -13,13 +13,13 @@
 
 class ScreenPortion {
 public:
-    ScreenPortion(std::vector<std::size_t> ppmResolution);
-    ScreenPortion(const FractalArgs &flags);
+    explicit ScreenPortion(const std::vector<std::size_t> & ppmResolution);
+    explicit ScreenPortion(const FractalArgs &flags);
     void runRenderer();
 private:
-    std::vector<double> topLeft;
-    std::vector<double> bottomRight;
-    std::vector<std::size_t> ppmResolution;
+    std::vector<double> topLeft_;
+    std::vector<double> bottomRight_;
+    std::vector<std::size_t> ppmResolution_;
 };
 
 #endif /* SCREENPORTION_HPP_ */

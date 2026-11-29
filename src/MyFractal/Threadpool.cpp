@@ -6,24 +6,27 @@
 */
 
 #include "Fractal/ThreadPool.hpp"
+
 #include "StdEpitech.hpp"
+
+#include <cstddef>
 
 ThreadPool::ThreadPool(std::size_t /*workerCount*/)
 {
-    WARN_FEATURE; // todo: ThreadPool
+    WARN_FEATURE;  // todo: ThreadPool
 }
 
 ThreadPool::~ThreadPool()
 {
-    WARN_FEATURE; // todo: ~ThreadPool
+    WARN_FEATURE;  // todo: ~ThreadPool
 }
 
-void ThreadPool::post(JobCallback &/*job*/)
+void ThreadPool::post(JobCallback & /*job*/)
 {
-    WARN_FEATURE; // todo: ThreadPool::post
+    WARN_FEATURE;  // todo: ThreadPool::post
 }
 
 void ThreadPool::join()
 {
-    WARN_FEATURE; // todo: ThreadPool::join -> joins all threads
+    WARN_FEATURE;  // todo: ThreadPool::join -> joins all threads
 }

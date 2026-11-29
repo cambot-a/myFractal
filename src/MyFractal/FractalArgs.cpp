@@ -6,15 +6,42 @@
 */
 
 #include "Fractal/FractalArgs.hpp"
-#include "StdEpitech.hpp"
-#include <cstddef>
 
-FractalArgs::FractalArgs(const ProgramArgs &/*programArgs*/)
-    : flags(0x0),
-    zoom(0.0f),
-    centerOfFrame(std::vector<double>({0.0f, 0.0f})),
-    ppmResolution(std::vector<std::size_t>({0u, 0u})),
-    threadCount(0u)
+#include "StdEpitech.hpp"
+#include "StdEpitech/ProgramArgs.hpp"
+#include "Fractal/FractalFlags.hpp"
+
+#include <cstddef>
+#include <vector>
+
+FractalArgs::FractalArgs(const ProgramArgs & /*programArgs*/)
+    : centerOfFrame_(std::vector<double>({0.0f, 0.0f})),
+      ppmResolution_(std::vector<std::size_t>({0u, 0u}))
 {
-    WARN_FEATURE; // todo: parse the command line args
+    WARN_FEATURE;  // todo: parse the command line args
+}
+
+FractalFlags FractalArgs::getFlags() const
+{
+    return flags_;
+}
+
+double FractalArgs::getZoom() const
+{
+    return zoom_;
+}
+
+std::vector<double> FractalArgs::getCenterOfFrame() const
+{
+    return centerOfFrame_;
+}
+
+std::vector<std::size_t> FractalArgs::getPpmResolution() const
+{
+    return ppmResolution_;
+}
+
+std::size_t FractalArgs::getThreadCount() const
+{
+    return threadCount_;
 }

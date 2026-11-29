@@ -5,22 +5,26 @@
 ** entry point of myFractal
 */
 
-#include "StdEpitech/ProgramArgs.hpp"
-#include "StdEpitech.hpp"
-#include "Fractal/Renderer/FractalRendererFactory.hpp"
-#include "Fractal/Renderer/AFractalRenderer.hpp"
 #include "Exceptions/FractalException.hpp"
+#include "Fractal/Renderer/AFractalRenderer.hpp"
+#include "Fractal/Renderer/FractalRendererFactory.hpp"
+#include "StdEpitech.hpp"
+#include "StdEpitech/ProgramArgs.hpp"
+
+#include <exception>
+#include <iostream>
+#include <memory>
 
 int main(int argc, char **argv)
 {
     try {
-        std::unique_ptr<AFractalRenderer> fractalRenderer
-            = FractalRendererFactory::createRenderer(ProgramArgs(argc, argv));
+        std::unique_ptr<AFractalRenderer> fractalRenderer =
+            FractalRendererFactory::createRenderer(ProgramArgs(argc, argv));
         fractalRenderer->runRenderer();
-    } catch(const FractalException& e) {
+    } catch (const FractalException &e) {
         std::cerr << e.what() << '\n';
         return EPI_EXIT_FAILURE;
-    } catch(const std::exception& e) {
+    } catch (const std::exception &e) {
         std::cerr << "Unexpected exception : " << e.what() << '\n';
         return EPI_EXIT_FAILURE;
     }

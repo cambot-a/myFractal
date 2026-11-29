@@ -6,17 +6,27 @@
 */
 
 #include "Fractal/Renderer/FractalRendererFactory.hpp"
+
+#include "Fractal/FractalArgs.hpp"
+#include "Fractal/FractalFlags.hpp"
+#include "Fractal/Renderer/AFractalRenderer.hpp"
 #include "Fractal/Renderer/ScreenShotRenderer.hpp"
+#include "Fractal/ScreenPortion.hpp"
+#include "Fractal/ThreadPool.hpp"
 #include "StdEpitech.hpp"
+#include "StdEpitech/ProgramArgs.hpp"
+
+#include <memory>
 
 std::unique_ptr<AFractalRenderer> FractalRendererFactory::createRenderer(
     const ProgramArgs &programArgs)
 {
-    WARN_FEATURE; // todo: examine the flag and return the associated renderer
+    WARN_FEATURE;  // todo: examine the flag and return the associated renderer
     FractalFlags flags = 0x0;
-    FractalArgs fractalArgs(programArgs);
+    FractalArgs const fractalArgs(programArgs);
     ScreenPortion screenPortion(fractalArgs);
-    ThreadPool threadPool(fractalArgs.threadCount);
-    return std::make_unique<ScreenShotRenderer>(
-        flags, screenPortion, threadPool);
+    std::unique_ptr<ThreadPool> threadPool =
+        std::make_unique<ThreadPool>(fractalArgs.getThreadCount());
+    return std::make_unique<ScreenShotRenderer>(flags, screenPortion,
+                                                std::move(threadPool));
 }

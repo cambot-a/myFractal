@@ -5,8 +5,8 @@
 ** AFractalRenderer
 */
 
-#ifndef FRACTALRENDERER_HPP_
-    #define FRACTALRENDERER_HPP_
+#ifndef AFRACTALRENDERER_HPP_
+    #define AFRACTALRENDERER_HPP_
     #include "Fractal/FractalFlags.hpp"
     #include "Fractal/ScreenPortion.hpp"
     #include "Fractal/ThreadPool.hpp"
@@ -14,18 +14,20 @@
     #include <array>
     #include <utility>
     #include <functional>
+    #include <memory>
 
 class AFractalRenderer {
 public:
-    AFractalRenderer(FractalFlags &flags,
-        ScreenPortion &screenPortion,
-        ThreadPool &threadPool);
+    AFractalRenderer(FractalFlags flags,
+                     const ScreenPortion &screenPortion,
+                     std::unique_ptr<ThreadPool> &&threadPool);
     virtual void runRenderer() = 0;
-private:
-    std::size_t _rendererType;
-    FractalFlags &_flags;
-    ScreenPortion &_screenPortion;
-    ThreadPool &_threadPool;
+    virtual ~AFractalRenderer() = default;
+protected:
+    std::size_t rendererType_{SIZE_MAX};
+    FractalFlags flags_;
+    std::unique_ptr<ScreenPortion> screenPortion_;
+    std::unique_ptr<ThreadPool> threadPool_;
 };
 
-#endif /* FRACTALRENDERER_HPP_ */
+#endif /* AFRACTALRENDERER_HPP_ */

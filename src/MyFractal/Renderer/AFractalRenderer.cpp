@@ -10,12 +10,12 @@
 #include "Fractal/FractalFlags.hpp"
 #include "Fractal/ScreenPortion.hpp"
 #include "Fractal/ThreadPool.hpp"
-#include "StdEpitech.hpp"
+#include <utility>
 
-AFractalRenderer::AFractalRenderer(FractalFlags &flags,
-        ScreenPortion &screenPortion,
-        ThreadPool &threadPool)
-        : _rendererType(-1), _flags(flags), _screenPortion(screenPortion),
-        _threadPool(threadPool)
-{
-}
+AFractalRenderer::AFractalRenderer(FractalFlags flags,
+                                   const ScreenPortion &screenPortion,
+                                   std::unique_ptr<ThreadPool> &&threadPool)
+    : flags_(flags),
+      screenPortion_(std::make_unique<ScreenPortion>(screenPortion)),
+      threadPool_(std::move(threadPool))
+{}
