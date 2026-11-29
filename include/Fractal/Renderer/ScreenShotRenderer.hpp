@@ -9,10 +9,15 @@
     #define SCREENSHOTRENDERER_HPP_
     #include "Fractal/Renderer/AFractalRenderer.hpp"
 
-class ScreenShotRenderer : public AFractalRenderer {
+class ScreenShotRenderer final : public AFractalRenderer {
 public:
     using AFractalRenderer::AFractalRenderer;
-    ~ScreenShotRenderer();
+    ScreenShotRenderer(const ScreenShotRenderer &renderer) = delete;
+    ScreenShotRenderer &operator=(
+        const ScreenShotRenderer &renderer) = delete;
+    ScreenShotRenderer(ScreenShotRenderer &&renderer) = delete;
+    ScreenShotRenderer &operator=(ScreenShotRenderer &&renderer) = delete;
+    ~ScreenShotRenderer() override;
     void runRenderer() override;
 };
 

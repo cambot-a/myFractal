@@ -17,13 +17,12 @@ class ThreadPool
 public:
     explicit ThreadPool(std::size_t workerCount);
     ~ThreadPool();
-    ThreadPool(const ThreadPool &workerCount) = delete;
-    ThreadPool &operator=(const ThreadPool &workerCount) = delete;
-    ThreadPool(ThreadPool &&workerCount) = delete;
-    ThreadPool &operator=(ThreadPool &&workerCount) = delete;
+    ThreadPool(const ThreadPool &threadPool) = delete;
+    ThreadPool &operator=(const ThreadPool &threadPool) = delete;
+    ThreadPool(ThreadPool &&threadPool) = delete;
+    ThreadPool &operator=(ThreadPool &&threadPool) = delete;
     void post(JobCallback &job);
     void join();
-private:
 };
 
 #endif /* THREADPOOL_HPP_ */

@@ -17,14 +17,15 @@
 #include "StdEpitech/ProgramArgs.hpp"
 
 #include <memory>
+#include <utility>
 
 std::unique_ptr<AFractalRenderer> FractalRendererFactory::createRenderer(
     const ProgramArgs &programArgs)
 {
     WARN_FEATURE;  // todo: examine the flag and return the associated renderer
-    FractalFlags flags = 0x0;
+    FractalFlags const flags = 0x0;
     FractalArgs const fractalArgs(programArgs);
-    ScreenPortion screenPortion(fractalArgs);
+    ScreenPortion const screenPortion(fractalArgs);
     std::unique_ptr<ThreadPool> threadPool =
         std::make_unique<ThreadPool>(fractalArgs.getThreadCount());
     return std::make_unique<ScreenShotRenderer>(flags, screenPortion,

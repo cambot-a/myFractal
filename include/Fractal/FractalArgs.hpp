@@ -15,11 +15,11 @@
 class FractalArgs {
 public:
     explicit FractalArgs(const ProgramArgs &programArgs);
-    FractalFlags getFlags() const;
-    double getZoom() const;
-    std::vector<double> getCenterOfFrame() const;
-    std::vector<std::size_t> getPpmResolution() const;
-    std::size_t getThreadCount() const;
+    [[nodiscard]] FractalFlags getFlags() const;
+     [[nodiscard]] double getZoom() const;
+    [[nodiscard]] std::vector<double> getCenterOfFrame() const;
+     [[nodiscard]] std::vector<std::size_t> getPpmResolution() const;
+     [[nodiscard]] std::size_t getThreadCount() const;
 private:
     FractalFlags flags_{0X0};
     double zoom_{0.0F};

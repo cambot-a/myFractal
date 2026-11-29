@@ -16,6 +16,7 @@ public:
     explicit ScreenPortion(const std::vector<std::size_t> & ppmResolution);
     explicit ScreenPortion(const FractalArgs &flags);
     void runRenderer();
+
 private:
     std::vector<double> topLeft_;
     std::vector<double> bottomRight_;

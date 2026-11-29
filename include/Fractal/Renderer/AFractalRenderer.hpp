@@ -10,23 +10,27 @@
     #include "Fractal/FractalFlags.hpp"
     #include "Fractal/ScreenPortion.hpp"
     #include "Fractal/ThreadPool.hpp"
-    #include <cstddef>
-    #include <array>
-    #include <utility>
-    #include <functional>
     #include <memory>
 
 class AFractalRenderer {
 public:
     AFractalRenderer(FractalFlags flags,
-                     const ScreenPortion &screenPortion,
-                     std::unique_ptr<ThreadPool> &&threadPool);
+                     ScreenPortion screenPortion,
+                     std::unique_ptr<ThreadPool> threadPool);
+    AFractalRenderer(const AFractalRenderer &renderer) = delete;
+    AFractalRenderer &operator=(
+        const AFractalRenderer &renderer) = delete;
+    AFractalRenderer(AFractalRenderer &&renderer) = delete;
+    AFractalRenderer &operator=(AFractalRenderer &&renderer) = delete;
     virtual void runRenderer() = 0;
     virtual ~AFractalRenderer() = default;
 protected:
-    std::size_t rendererType_{SIZE_MAX};
+    [[nodiscard]] FractalFlags getFractalFlags() const;
+    [[nodiscard]] const ScreenPortion &getScreenPortion() const;
+    [[nodiscard]] ThreadPool &getThreadPool() const;
+private:
     FractalFlags flags_;
-    std::unique_ptr<ScreenPortion> screenPortion_;
+    ScreenPortion screenPortion_;
     std::unique_ptr<ThreadPool> threadPool_;
 };
 

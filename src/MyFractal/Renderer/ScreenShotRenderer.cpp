@@ -11,7 +11,7 @@
 
 ScreenShotRenderer::~ScreenShotRenderer()
 {
-    WARN_FEATURE; // todo: destroy the screenshot renderer
+    WARN_FEATURE;  // todo: destroy the screenshot renderer
 }
 
 void ScreenShotRenderer::runRenderer()
