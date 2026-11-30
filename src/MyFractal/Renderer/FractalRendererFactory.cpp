@@ -23,11 +23,11 @@ std::unique_ptr<AFractalRenderer> FractalRendererFactory::createRenderer(
     const ProgramArgs &programArgs)
 {
     WARN_FEATURE;  // todo: examine the flag and return the associated renderer
-    FractalFlags const flags = 0x0;
+    FractalFlags const flags{};
     FractalArgs const fractalArgs(programArgs);
     ScreenPortion const screenPortion(fractalArgs);
-    std::unique_ptr<ThreadPool> threadPool =
-        std::make_unique<ThreadPool>(fractalArgs.getThreadCount());
     return std::make_unique<ScreenShotRenderer>(flags, screenPortion,
-                                                std::move(threadPool));
+                                                fractalArgs.getThreadCount(),
+                                                fractalArgs.getFractalFlagValue(
+                                                    std::string(IMAGE_FLAG)));
 }

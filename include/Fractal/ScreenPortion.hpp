@@ -13,10 +13,17 @@
 
 class ScreenPortion {
 public:
+    static inline const sf::Vector2<std::size_t> MAX_FRAGMENT_SIZE{
+        384U, 216U};
     explicit ScreenPortion(const sf::Vector2<std::size_t> & ppmResolution);
     explicit ScreenPortion(const FractalArgs &flags);
+    ScreenPortion(sf::Vector2<double> topLeft,
+        sf::Vector2<double> bottomRight,
+        sf::Vector2<std::size_t> ppmResolution);
     void runRenderer();
-
+    sf::Vector2<double> getTopLeft() const;
+    sf::Vector2<double> getBottomRight() const;
+    sf::Vector2<std::size_t> getPpmResolution() const;
 private:
     sf::Vector2<double> topLeft_;
     sf::Vector2<double> bottomRight_;

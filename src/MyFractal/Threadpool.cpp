@@ -30,3 +30,9 @@ void ThreadPool::join()
 {
     WARN_FEATURE;  // todo: ThreadPool::join -> joins all threads
 }
+
+bool ThreadPool::isIdle() const
+{
+    WARN_FEATURE;  // todo: check if the threadpool is idle
+    return true;
+}

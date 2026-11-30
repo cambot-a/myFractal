@@ -10,9 +10,11 @@
 #include "Fractal/FractalFlags.hpp"
 #include "StdEpitech.hpp"
 #include "StdEpitech/ProgramArgs.hpp"
+#include "Exceptions/FractalArgException.hpp"
 
 #include <SFML/System/Vector2.hpp>
 #include <cstddef>
+#include <string>
 
 FractalArgs::FractalArgs(const ProgramArgs & /*programArgs*/)
     : centerOfFrame_(sf::Vector2<double>(0.0F, 0.0F)),
@@ -21,7 +23,17 @@ FractalArgs::FractalArgs(const ProgramArgs & /*programArgs*/)
     WARN_FEATURE;  // todo: parse the command line args
 }
 
-FractalFlags FractalArgs::getFlags() const
+std::string FractalArgs::getFractalFlagValue(std::string flag) const
+{
+    auto flagItem = this->flags_.find(flag);
+
+    if (flagItem == flags_.end()) {
+        throw FractalArgException("FractalArgException: argument error");
+    }
+    return flagItem->second;
+}
+
+const FractalFlags &FractalArgs::getFlags() const
 {
     return flags_;
 }

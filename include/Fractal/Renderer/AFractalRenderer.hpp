@@ -16,7 +16,7 @@ class AFractalRenderer {
 public:
     AFractalRenderer(FractalFlags flags,
                      ScreenPortion screenPortion,
-                     std::unique_ptr<ThreadPool> threadPool);
+                     std::size_t workerCount);
     AFractalRenderer(const AFractalRenderer &renderer) = delete;
     AFractalRenderer &operator=(
         const AFractalRenderer &renderer) = delete;
@@ -25,13 +25,13 @@ public:
     virtual void runRenderer() = 0;
     virtual ~AFractalRenderer() = default;
 protected:
-    [[nodiscard]] FractalFlags getFractalFlags() const;
+    [[nodiscard]] const FractalFlags &getFractalFlags() const;
     [[nodiscard]] const ScreenPortion &getScreenPortion() const;
-    [[nodiscard]] ThreadPool &getThreadPool() const;
+    [[nodiscard]] std::shared_ptr<ThreadPool> getThreadPool() const;
 private:
     FractalFlags flags_;
     ScreenPortion screenPortion_;
-    std::unique_ptr<ThreadPool> threadPool_;
+    std::shared_ptr<ThreadPool> threadPool_;
 };
 
 #endif /* AFRACTALRENDERER_HPP_ */

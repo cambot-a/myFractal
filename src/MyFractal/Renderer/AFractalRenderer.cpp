@@ -16,13 +16,13 @@
 
 AFractalRenderer::AFractalRenderer(FractalFlags flags,
                                    ScreenPortion screenPortion,
-                                   std::unique_ptr<ThreadPool> threadPool)
+                                   std::size_t workerCount)
     : flags_(flags),
       screenPortion_(std::move(screenPortion)),
-      threadPool_(std::move(threadPool))
+      threadPool_(std::make_shared<ThreadPool>(workerCount))
 {}
 
-FractalFlags AFractalRenderer::getFractalFlags() const
+const FractalFlags &AFractalRenderer::getFractalFlags() const
 {
     return flags_;
 }
@@ -32,7 +32,7 @@ const ScreenPortion &AFractalRenderer::getScreenPortion() const
     return screenPortion_;
 }
 
-ThreadPool &AFractalRenderer::getThreadPool() const
+std::shared_ptr<ThreadPool> AFractalRenderer::getThreadPool() const
 {
-    return *threadPool_;
+    return threadPool_;
 }

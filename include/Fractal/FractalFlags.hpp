@@ -7,13 +7,12 @@
 
 #ifndef FRACTALFLAGS_HPP_
     #define FRACTALFLAGS_HPP_
-    #include <cstdint>
+    #include <string>
+    #include <string_view>
+    #include <unordered_map>
 
-using FractalFlags = std::int8_t;
+using FractalFlags = std::unordered_map<std::string, std::string>;
 
-inline constexpr FractalFlags IMAGE_FLAG = 0x01;
-inline constexpr FractalFlags CSFML_FLAG = 0x02;
-
-inline constexpr FractalFlags DEFAULT_FRACTAL_FLAGS = CSFML_FLAG;
+inline constexpr std::string_view IMAGE_FLAG = "-i";
 
 #endif /* FRACTALFLAGS_HPP_ */
