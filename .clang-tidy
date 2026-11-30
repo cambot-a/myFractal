@@ -45,9 +45,5 @@ Checks:
     # - '-bugprone-easily-swappable-parameters'
 # ~~~~~~~~~~~~~~~~~ blacklist ~~~~~~~~~~~~~~~~~~
     - '-modernize-use-trailing-return-type' # ugly and uses auto
-    - '-modernize-use-auto' # uses auto
-    # - '-cppcoreguidelines-avoid-c-arrays' # C-arrays are better in epitech standard
-    # - '-modernize-avoid-c-arrays' # C-arrays are better in epitech standard
     - '-google-runtime-int' # removes int type replacement because in epitech int typing follows a logic
-    # - '-cppcoreguidelines-pro-bounds-array-to-pointer-decay' # c style arrays are only used for constants, there is no risk here
-    # - '-cppcoreguidelines-pro-bounds-pointer-arithmetic' # epitech students knwo the risks of pointer arithmetics
+    # - '-cppcoreguidelines-pro-bounds-pointer-arithmetic' # epitech students know the risks of pointer arithmetics
