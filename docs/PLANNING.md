@@ -79,7 +79,7 @@ Zoom factor and movement step: TBD.
 ## Rules
 
 -   Input is ignored while a frame is being rendered, screenshots included.
--   Images are binary PPM (P6). An existing file is overwritten.
+-   Images are binary PPM (P3). An existing file is overwritten.
 -   A screenshot is named after the date, the time and a unique id:
     `2026-11-24_14-03-12_<uuid>.ppm`.
 -   The window cannot be resized.

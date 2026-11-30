@@ -42,7 +42,7 @@ set, or, with `-i`, writes a single still frame to a `.ppm` file.
 ### Rules
 
 -   Input is ignored while a frame is being rendered, screenshots included.
--   A screenshot is saved as a binary PPM (P6) named after the date, the time
+-   A screenshot is saved as a binary PPM (P3) named after the date, the time
     and a unique id: `2026-11-24_14-03-12_<uuid>.ppm`.
 -   The window cannot be resized.
 -   The maximum iteration count, the escape radius and the colour palette are
@@ -97,7 +97,7 @@ Every option is optional. The default view shows the whole Mandelbrot set
 
 FLAGS:
 - `-i|--image=NAME` : instead of opening a window, generate a single still
-  frame in the "NAME.ppm" file, as a binary PPM (P6). DEFAULT=out.ppm. An
+  frame in the "NAME.ppm" file, as a binary PPM (P3). DEFAULT=out.ppm. An
   existing file is overwritten.
 
 The program exits with code `84` when:
