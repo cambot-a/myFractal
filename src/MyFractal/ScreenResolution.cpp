@@ -9,10 +9,11 @@
 #include "Fractal/ScreenPortion.hpp"
 #include "StdEpitech.hpp"
 
+#include <SFML/System/Vector2.hpp>
 #include <cstddef>
-#include <vector>
 
-ScreenPortion::ScreenPortion(const std::vector<std::size_t> & /*ppmResolution*/)
+ScreenPortion::ScreenPortion(
+    const sf::Vector2<std::size_t> & /*ppmResolution*/)
 {
     WARN_FEATURE;  // todo:
 }

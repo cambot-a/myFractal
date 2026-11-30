@@ -54,7 +54,8 @@ set, or, with `-i`, writes a single still frame to a `.ppm` file.
 
 - `g++` with C++20 support, and `make`
 - git
-- [sfml](https://www.sfml-dev.org/), to display the window
+- [SFML](https://www.sfml-dev.org/) 2.6 (tested with 2.6.1, `libsfml-dev` on
+  Ubuntu), to display the window
 - [Criterion](https://github.com/Snaipe/Criterion), for unit tests (planned)
 - `bear`, `clang-tidy` and `clang-format`, for the lint targets
 

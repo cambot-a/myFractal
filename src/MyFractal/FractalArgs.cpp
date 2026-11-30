@@ -11,12 +11,12 @@
 #include "StdEpitech.hpp"
 #include "StdEpitech/ProgramArgs.hpp"
 
+#include <SFML/System/Vector2.hpp>
 #include <cstddef>
-#include <vector>
 
 FractalArgs::FractalArgs(const ProgramArgs & /*programArgs*/)
-    : centerOfFrame_(std::vector<double>({0.0F, 0.0F})),
-      ppmResolution_(std::vector<std::size_t>({0U, 0U}))
+    : centerOfFrame_(sf::Vector2<double>(0.0F, 0.0F)),
+      ppmResolution_(sf::Vector2<std::size_t>(0U, 0U))
 {
     WARN_FEATURE;  // todo: parse the command line args
 }
@@ -31,12 +31,12 @@ double FractalArgs::getZoom() const
     return zoom_;
 }
 
-std::vector<double> FractalArgs::getCenterOfFrame() const
+sf::Vector2<double> FractalArgs::getCenterOfFrame() const
 {
     return centerOfFrame_;
 }
 
-std::vector<std::size_t> FractalArgs::getPpmResolution() const
+sf::Vector2<std::size_t> FractalArgs::getPpmResolution() const
 {
     return ppmResolution_;
 }
