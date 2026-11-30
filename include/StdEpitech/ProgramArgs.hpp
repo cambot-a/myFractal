@@ -28,6 +28,25 @@ public:
      * @see std::vector
      */
     ProgramArgs(int argc, char **argv);
+    /**
+     * @brief arbitrary split constructor for the ProgramArgs class
+     *
+     * same as ProgramArgs(ac, av), but it calls resplit() on the vector using
+     * the separator list, this can be useful if you want flags with commas or
+     * '='
+     * 
+     * @see ProgramArgs::resplit
+     */
+    ProgramArgs(int argc, char **argv, const std::string &separatorList);
+    /**
+     * @brief arbitrary separator split method for the ProgramArgs class
+     *
+     * split the arguments into a new argument list using the provided
+     * separators
+     * 
+     * @see ProgramArgs::resplit
+     */
+    void resplit(const std::string &separatorList=" ");
 };
 
 #endif /* PROGRAMARGS_ */
