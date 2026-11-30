@@ -14,6 +14,7 @@
     #include <vector>
     #include <cstddef>
     #include <memory>
+    #include <SFML/System/Vector2.hpp>
 
 class FragmentedScreen
 {
@@ -26,6 +27,7 @@ private:
         const ScreenPortion &screen);
     std::vector<ScreenPortion> screenFragments_;
     std::shared_ptr<ThreadPool> threadPool_;
+    sf::Vector2<std::size_t> finalRenderSize_;
 };
 
 #endif /* FRAGMENTEDSCREEN_HPP_ */

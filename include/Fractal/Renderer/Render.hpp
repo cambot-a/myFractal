@@ -10,14 +10,19 @@
     #include <vector>
     #include <cstdint>
     #include <string>
+    #include <SFML/System/Vector2.hpp>
+
+inline constexpr unsigned int PPM_COLOR_DEPTH = 255;
+inline constexpr std::string_view PPM_FORMAT = "P3";
 
 class Render
 {
+public:
+    Render(std::vector<uint8_t> imageBytes, sf::Vector2<std::size_t> imageSize);
+    void generatePPM(std::string filename="out");
 private:
     std::vector<std::uint8_t> imageBytes_;
-public:
-    Render(std::vector<uint8_t> imageBytes);
-    void generatePPM(std::string filename);
+    sf::Vector2<std::size_t> imageSize_;
 };
 
 #endif /* FRACTALRENDER_HPP_ */

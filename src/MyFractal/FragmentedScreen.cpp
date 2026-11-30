@@ -23,7 +23,8 @@ std::vector<ScreenPortion> FragmentedScreen::fragmentScreen(
 FragmentedScreen::FragmentedScreen(const ScreenPortion &screen,
     std::shared_ptr<ThreadPool> threadPool)
     : screenFragments_(fragmentScreen(screen)),
-        threadPool_(std::move(threadPool))
+        threadPool_(std::move(threadPool)),
+        finalRenderSize_(screen.getPpmResolution())
 {
     WARN_FEATURE;  // todo : push the work and wait until compleition (RAII)
 }
@@ -31,5 +32,7 @@ FragmentedScreen::FragmentedScreen(const ScreenPortion &screen,
 Render FragmentedScreen::render() const
 {
     WARN_FEATURE;  // todo : blit screen portions in a Render object using index
-    return Render({});
+    std::vector<std::uint8_t> screen_buffer(
+        this->finalRenderSize_.x * this->finalRenderSize_.y * 3, 0);
+    return Render(screen_buffer, this->finalRenderSize_);
 }
