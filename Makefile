@@ -23,7 +23,7 @@ MAKE	=	make
 
 #             ~~~~~~~~~~~~~~~~~~ linker variables ~~~~~~~~~~~~~~~~~~            
 LDFLAGS	=	-L./
-LDLIBS	=	# -l...
+LDLIBS	=	-lsfml-graphics -lsfml-window -lsfml-system
 
 #             ~~~~~~~~~~~~~~~~~~~ compiler values ~~~~~~~~~~~~~~~~~~            
 CXX	=	g++
