@@ -7,8 +7,10 @@
 
 #ifndef PROGRAMARGS_
     #define PROGRAMARGS_
-    #include <vector>
+    #include <ostream>
     #include <string>
+    #include <string_view>
+    #include <vector>
 
 /**
  * @class ProgramArgs
@@ -47,6 +49,22 @@ public:
      * @see ProgramArgs::resplit
      */
     void resplit(const std::string &separatorList=" ");
+    /**
+     * @brief tells whether -h or --help was given on the command line
+     */
+    [[nodiscard]] bool isHelpRequested() const;
+    /**
+     * @brief prints the content of the help file to the given stream
+     *
+     * @throws ProgramArgsException if the help file cannot be opened
+     */
+    static void printHelp(std::ostream &stream);
+private:
+    static constexpr std::string_view HELP_FILE_PATH = "docs/HELP.md";
+    static constexpr std::string_view HELP_SHORT_FLAG = "-h";
+    static constexpr std::string_view HELP_LONG_FLAG = "--help";
+    void detectHelpFlag();
+    bool helpRequested_{false};
 };
 
 #endif /* PROGRAMARGS_ */

@@ -7,7 +7,12 @@
 
 #include "StdEpitech/ProgramArgs.hpp"
 
+#include "Exceptions/ProgramArgsException.hpp"
+
+#include <algorithm>
 #include <cstddef>
+#include <fstream>
+#include <ostream>
 #include <span>
 #include <string>
 #include <string_view>
@@ -19,6 +24,7 @@ ProgramArgs::ProgramArgs(int argc, char **argv)
     const std::span<char *> argvSpan(argv, static_cast<std::size_t>(argc));
 
     this->assign(argvSpan.begin(), argvSpan.end());
+    this->detectHelpFlag();
 }
 
 ProgramArgs::ProgramArgs(int argc, char **argv,
@@ -32,7 +38,7 @@ void ProgramArgs::resplit(const std::string &separatorList)
 {
     const std::vector<std::string> argvOld = std::move(*this);
 
-    *this = {};
+    this->clear();
     for (const std::string_view arg : argvOld) {
         std::size_t start = arg.find_first_not_of(separatorList);
         while (start != std::string_view::npos) {
@@ -41,4 +47,27 @@ void ProgramArgs::resplit(const std::string &separatorList)
             start = arg.find_first_not_of(separatorList, end);
         }
     }
+}
+
+bool ProgramArgs::isHelpRequested() const
+{
+    return helpRequested_;
+}
+
+void ProgramArgs::printHelp(std::ostream &stream)
+{
+    const std::ifstream helpFile{std::string(HELP_FILE_PATH)};
+
+    if (!helpFile.is_open()) {
+        throw ProgramArgsException("ProgramArgsException: cannot open "
+            + std::string(HELP_FILE_PATH));
+    }
+    stream << helpFile.rdbuf();
+}
+
+void ProgramArgs::detectHelpFlag()
+{
+    helpRequested_ = std::ranges::any_of(*this, [](const std::string &arg) {
+        return arg == HELP_SHORT_FLAG || arg == HELP_LONG_FLAG;
+    });
 }
