@@ -25,8 +25,7 @@ ScreenShotRenderer::~ScreenShotRenderer()
 ScreenShotRenderer::ScreenShotRenderer(ScreenPortion screenPortion,
                                        std::size_t workerCount,
                                        std::vector<std::string> fileName)
-    : AFractalRenderer::AFractalRenderer(screenPortion, workerCount),
-      fileName_("out")
+    : AFractalRenderer::AFractalRenderer(screenPortion, workerCount)
 {
     if (!fileName.empty()) {
         fileName_ = fileName[0];
@@ -39,5 +38,9 @@ void ScreenShotRenderer::runRenderer()
                                           this->getThreadPool());
     Render imageRender = screenFragment.render();
 
-    imageRender.generatePPM(this->fileName_);
+    if (this->fileName_.empty()) {
+        imageRender.generatePPM();
+    } else {
+        imageRender.generatePPM(this->fileName_);
+    }
 }
