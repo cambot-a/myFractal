@@ -10,42 +10,42 @@
 #include "Exceptions/FractalArgException.hpp"
 #include "StdEpitech/FlagTokenizer.hpp"
 
-#include <unordered_map>
 #include <algorithm>
-#include <vector>
 #include <string>
+#include <unordered_map>
+#include <vector>
 
 TokenizedProgramArgs::TokenizedProgramArgs(int argc, char **argv,
-    const std::string &separatorList, const FlagTokenizerList &tokenizer)
+                                           const std::string &separatorList,
+                                           const FlagTokenizerList &tokenizer)
     : TokenizedProgramArgs(ProgramArgs(argc, argv), separatorList, tokenizer)
 {}
 
 TokenizedProgramArgs::TokenizedProgramArgs(int argc, char **argv,
-    const FlagTokenizerList &tokenizer)
+                                           const FlagTokenizerList &tokenizer)
     : TokenizedProgramArgs(ProgramArgs(argc, argv), "", tokenizer)
 {}
 
-TokenizedProgramArgs::TokenizedProgramArgs(const ProgramArgs &args,
-    const std::string &separatorList, const FlagTokenizerList &tokenizerList)
+TokenizedProgramArgs::TokenizedProgramArgs(
+    const ProgramArgs &args, const std::string &separatorList,
+    const FlagTokenizerList &tokenizerList)
 {
     std::string arg;
     ProgramArgs splitArgs = args;
 
     splitArgs.resplit(separatorList);
     for (auto argIter = splitArgs.cbegin(); argIter != splitArgs.cend();
-        ++argIter) {
+         ++argIter) {
         arg = *argIter;
-        const auto flagArgumentIter = find_if(
-            tokenizerList.begin(), tokenizerList.end(),
-                [arg](const FlagTokenizer &tokenizer) {
-                    return tokenizer.isInstance(arg);
-                }
-            );
+        const auto flagArgumentIter = std::ranges::find_if(
+            tokenizerList, [arg](const FlagTokenizer &tokenizer) {
+                return tokenizer.isInstance(arg);
+            });
         if (flagArgumentIter == tokenizerList.end()) {
             this->programArguments_.push_back(arg);
         } else {
-            auto flagArgs = flagArgumentIter->tokenize(argIter,
-                splitArgs.end());
+            auto flagArgs =
+                flagArgumentIter->tokenize(argIter, splitArgs.end());
             if (this->argTokens_.contains(flagArgs.first)) {
                 throw FractalArgException("FractalArgException: duplicate arg");
             }
@@ -54,9 +54,9 @@ TokenizedProgramArgs::TokenizedProgramArgs(const ProgramArgs &args,
     }
 }
 
-TokenizedProgramArgs::TokenizedProgramArgs(const ProgramArgs &args,
-    const FlagTokenizerList &tokenizerList)
-        : TokenizedProgramArgs(args, "", tokenizerList)
+TokenizedProgramArgs::TokenizedProgramArgs(
+    const ProgramArgs &args, const FlagTokenizerList &tokenizerList)
+    : TokenizedProgramArgs(args, "", tokenizerList)
 {}
 
 const ArgTokens &TokenizedProgramArgs::getArgTokens() const

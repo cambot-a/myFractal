@@ -7,11 +7,15 @@
 
 #include "Fractal/Renderer/ScreenShotRenderer.hpp"
 
-#include "StdEpitech.hpp"
-#include "Fractal/ScreenPortion.hpp"
 #include "Fractal/FragmentedScreen.hpp"
+#include "Fractal/Renderer/AFractalRenderer.hpp"
+#include "Fractal/Renderer/Render.hpp"
+#include "Fractal/ScreenPortion.hpp"
+#include "StdEpitech.hpp"
 
 #include <cstddef>
+#include <string>
+#include <vector>
 
 ScreenShotRenderer::~ScreenShotRenderer()
 {
@@ -19,20 +23,20 @@ ScreenShotRenderer::~ScreenShotRenderer()
 }
 
 ScreenShotRenderer::ScreenShotRenderer(ScreenPortion screenPortion,
-                 std::size_t workerCount,
-                 std::vector<std::string> fileName
-                ) : AFractalRenderer::AFractalRenderer(
-                    screenPortion, workerCount), fileName_("out")
+                                       std::size_t workerCount,
+                                       std::vector<std::string> fileName)
+    : AFractalRenderer::AFractalRenderer(screenPortion, workerCount),
+      fileName_("out")
 {
-    if (fileName.size() != 0) {
+    if (!fileName.empty()) {
         fileName_ = fileName[0];
     }
 }
 
 void ScreenShotRenderer::runRenderer()
 {
-    FragmentedScreen screenFragment(this->getScreenPortion(),
-        this->getThreadPool());
+    const FragmentedScreen screenFragment(this->getScreenPortion(),
+                                          this->getThreadPool());
     Render imageRender = screenFragment.render();
 
     imageRender.generatePPM(this->fileName_);

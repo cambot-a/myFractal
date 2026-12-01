@@ -10,8 +10,8 @@
 #include "Fractal/ScreenPortion.hpp"
 #include "Fractal/ThreadPool.hpp"
 
-#include <memory>
 #include <cstddef>
+#include <memory>
 
 AFractalRenderer::AFractalRenderer(ScreenPortion screenPortion,
                                    std::size_t workerCount)

@@ -11,9 +11,9 @@
 #include "StdEpitech.hpp"
 #include "StdEpitech/ProgramArgs.hpp"
 
-#include <stdexcept>
 #include <iostream>
 #include <memory>
+#include <stdexcept>
 
 int main(int argc, char **argv)
 {

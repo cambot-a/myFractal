@@ -7,16 +7,16 @@
 
 #include "Fractal/FractalArgs.hpp"
 
+#include "Exceptions/FractalArgException.hpp"
 #include "StdEpitech.hpp"
 #include "StdEpitech/TokenizedProgramArgs.hpp"
-#include "Exceptions/FractalArgException.hpp"
 
 #include <SFML/System/Vector2.hpp>
 #include <cstddef>
 #include <string>
 #include <vector>
 
-FractalArgs::FractalArgs(const TokenizedProgramArgs & programArgs)
+FractalArgs::FractalArgs(const TokenizedProgramArgs &programArgs)
     : flags_(programArgs.getArgTokens()),
       centerOfFrame_(sf::Vector2<double>(0.0F, 0.0F)),
       ppmResolution_(sf::Vector2<std::size_t>(0U, 0U))
@@ -25,7 +25,7 @@ FractalArgs::FractalArgs(const TokenizedProgramArgs & programArgs)
 }
 
 const std::vector<std::string> &FractalArgs::getFractalFlagValue(
-    std::string flag) const
+    const std::string &flag) const
 {
     auto flagItem = this->flags_.find(flag);
 

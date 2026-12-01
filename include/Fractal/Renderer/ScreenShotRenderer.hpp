@@ -9,7 +9,10 @@
     #define SCREENSHOTRENDERER_HPP_
     #include "Fractal/Renderer/AFractalRenderer.hpp"
     #include "Fractal/ScreenPortion.hpp"
-    #include "Fractal/ThreadPool.hpp"
+
+    #include <cstddef>
+    #include <string>
+    #include <vector>
 
 class ScreenShotRenderer final : public AFractalRenderer {
 public:

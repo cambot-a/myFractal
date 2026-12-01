@@ -9,6 +9,7 @@
     #define AFRACTALRENDERER_HPP_
     #include "Fractal/ScreenPortion.hpp"
     #include "Fractal/ThreadPool.hpp"
+    #include <cstddef>
     #include <memory>
 
 class AFractalRenderer {

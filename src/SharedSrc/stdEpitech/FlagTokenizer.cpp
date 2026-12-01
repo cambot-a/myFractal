@@ -6,19 +6,25 @@
 */
 
 #include "StdEpitech/FlagTokenizer.hpp"
+
 #include "Exceptions/FlagTokenizerException.hpp"
+
 #include <regex>
+#include <string>
+#include <utility>
+#include <vector>
 
 FlagTokenizer::FlagTokenizer(std::string regexString,
-    std::vector<std::string> argRegexes) : regexString_(regexString),
-        flagRegex_(regexString.data(), regexString.length())
+                             const std::vector<std::string> &argRegexes)
+    : regexString_(regexString),
+      flagRegex_(regexString.data(), regexString.length())
 {
     for (auto argRgx : argRegexes) {
         this->argRegexes_.emplace_back(argRgx.data(), argRgx.length());
     }
 }
 
-bool FlagTokenizer::isInstance(std::string arg) const
+bool FlagTokenizer::isInstance(const std::string &arg) const
 {
     return std::regex_match(arg, flagRegex_);
 }
@@ -41,6 +47,5 @@ std::pair<std::string, std::vector<std::string>> FlagTokenizer::tokenize(
         }
         flagValues.push_back(*item);
     }
-    return std::pair<std::string, std::vector<std::string>>(regexString_,
-        flagValues);
+    return {regexString_, flagValues};
 }

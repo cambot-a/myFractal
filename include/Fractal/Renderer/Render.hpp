@@ -8,8 +8,10 @@
 #ifndef FRACTALRENDER_HPP_
     #define FRACTALRENDER_HPP_
     #include <vector>
+    #include <cstddef>
     #include <cstdint>
     #include <string>
+    #include <string_view>
     #include <SFML/System/Vector2.hpp>
 
 inline constexpr unsigned int PPM_COLOR_DEPTH = 255;
@@ -22,7 +24,7 @@ public:
     void generatePPM();
     void generatePPM(const std::string &filename);
 private:
-    static inline constexpr std::string_view defaultFilename = "out";
+    static constexpr std::string_view DEFAULT_FILENAME = "out";
     std::vector<std::uint8_t> imageBytes_;
     sf::Vector2<std::size_t> imageSize_;
 };

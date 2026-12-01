@@ -15,15 +15,16 @@
 class FlagTokenizer
 {
 public:
-    FlagTokenizer(std::string regexString, std::vector<std::string> argRegexes);
-    bool isInstance(std::string arg) const;
+    FlagTokenizer(std::string regexString,
+        const std::vector<std::string> &argRegexes);
+    [[nodiscard]] bool isInstance(const std::string &arg) const;
     std::pair<std::string, std::vector<std::string>> tokenize(
         std::vector<std::string>::const_iterator &item,
         std::vector<std::string>::const_iterator end) const;
 private:
     std::string regexString_;
     std::regex flagRegex_;
-    std::vector<std::regex> argRegexes_{};
+    std::vector<std::regex> argRegexes_;
 };
 
 #endif /* FLAGTOKENIZER_HPP_ */

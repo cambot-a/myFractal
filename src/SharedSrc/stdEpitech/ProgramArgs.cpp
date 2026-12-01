@@ -11,6 +11,8 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 ProgramArgs::ProgramArgs(int argc, char **argv)
 {
@@ -20,7 +22,8 @@ ProgramArgs::ProgramArgs(int argc, char **argv)
 }
 
 ProgramArgs::ProgramArgs(int argc, char **argv,
-    const std::string &separatorList) : ProgramArgs(argc, argv)
+                         const std::string &separatorList)
+    : ProgramArgs(argc, argv)
 {
     this->resplit(separatorList);
 }

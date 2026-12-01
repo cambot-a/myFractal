@@ -21,7 +21,7 @@ public:
     ThreadPool &operator=(const ThreadPool &threadPool) = delete;
     ThreadPool(ThreadPool &&threadPool) = delete;
     ThreadPool &operator=(ThreadPool &&threadPool) = delete;
-    bool isIdle() const;
+    [[nodiscard]] bool isIdle() const;
     void post(JobCallback &job);
     void join();
 };

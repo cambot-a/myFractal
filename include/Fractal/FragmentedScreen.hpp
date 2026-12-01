@@ -21,7 +21,7 @@ class FragmentedScreen
 public:
     FragmentedScreen(const ScreenPortion &screen,
         std::shared_ptr<ThreadPool> threadPool);
-    Render render() const;
+    [[nodiscard]] Render render() const;
 private:
     static std::vector<ScreenPortion> fragmentScreen(
         const ScreenPortion &screen);
