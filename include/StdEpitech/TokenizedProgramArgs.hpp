@@ -22,18 +22,20 @@ class TokenizedProgramArgs
 {
 public:
     TokenizedProgramArgs(int argc, char **argv,
-        const std::string separatorList, const FlagTokenizerList &tokenizer={});
-    TokenizedProgramArgs(ProgramArgs args,
-        const std::string separatorList, const FlagTokenizerList &tokenizer={});
+        const std::string &separatorList,
+        const FlagTokenizerList &tokenizer={});
+    TokenizedProgramArgs(const ProgramArgs &args,
+        const std::string &separatorList,
+        const FlagTokenizerList &tokenizer={});
     TokenizedProgramArgs(int argc, char **argv,
         const FlagTokenizerList &tokenizer={});
-    explicit TokenizedProgramArgs(ProgramArgs args,
+    explicit TokenizedProgramArgs(const ProgramArgs &args,
         const FlagTokenizerList &tokenizer={});
     [[nodiscard]] const ArgTokens &getArgTokens() const;
     [[nodiscard]] const ProgramArgs &getProgramArguments() const;
 private:
-    ArgTokens argTokens_{};
-    ProgramArgs programArguments_{};
+    ArgTokens argTokens_;
+    ProgramArgs programArguments_;
 };
 
 #endif /* TOKENIZEDPROGRAMARGS_HPP_ */

@@ -11,7 +11,7 @@
 #include "StdEpitech.hpp"
 #include "StdEpitech/ProgramArgs.hpp"
 
-#include <exception>
+#include <stdexcept>
 #include <iostream>
 #include <memory>
 

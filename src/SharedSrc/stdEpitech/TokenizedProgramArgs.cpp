@@ -8,12 +8,15 @@
 #include "StdEpitech/TokenizedProgramArgs.hpp"
 
 #include "Exceptions/FractalArgException.hpp"
+#include "StdEpitech/FlagTokenizer.hpp"
 
 #include <unordered_map>
 #include <algorithm>
+#include <vector>
+#include <string>
 
 TokenizedProgramArgs::TokenizedProgramArgs(int argc, char **argv,
-    const std::string separatorList, const FlagTokenizerList &tokenizer)
+    const std::string &separatorList, const FlagTokenizerList &tokenizer)
     : TokenizedProgramArgs(ProgramArgs(argc, argv), separatorList, tokenizer)
 {}
 
@@ -22,18 +25,17 @@ TokenizedProgramArgs::TokenizedProgramArgs(int argc, char **argv,
     : TokenizedProgramArgs(ProgramArgs(argc, argv), "", tokenizer)
 {}
 
-TokenizedProgramArgs::TokenizedProgramArgs(ProgramArgs args,
-    const std::string separatorList, const FlagTokenizerList &tokenizerList)
+TokenizedProgramArgs::TokenizedProgramArgs(const ProgramArgs &args,
+    const std::string &separatorList, const FlagTokenizerList &tokenizerList)
 {
     std::string arg;
     ProgramArgs splitArgs = args;
 
     splitArgs.resplit(separatorList);
-    for (std::vector<std::string>::const_iterator argIter =
-        splitArgs.begin(); argIter != splitArgs.end();
-            ++argIter) {
+    for (auto argIter = splitArgs.cbegin(); argIter != splitArgs.cend();
+        ++argIter) {
         arg = *argIter;
-        FlagTokenizerList::const_iterator flagArgumentIter = find_if(
+        const auto flagArgumentIter = find_if(
             tokenizerList.begin(), tokenizerList.end(),
                 [arg](const FlagTokenizer &tokenizer) {
                     return tokenizer.isInstance(arg);
@@ -52,7 +54,7 @@ TokenizedProgramArgs::TokenizedProgramArgs(ProgramArgs args,
     }
 }
 
-TokenizedProgramArgs::TokenizedProgramArgs(ProgramArgs args,
+TokenizedProgramArgs::TokenizedProgramArgs(const ProgramArgs &args,
     const FlagTokenizerList &tokenizerList)
         : TokenizedProgramArgs(args, "", tokenizerList)
 {}

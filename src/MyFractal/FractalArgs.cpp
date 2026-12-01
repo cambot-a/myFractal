@@ -8,7 +8,7 @@
 #include "Fractal/FractalArgs.hpp"
 
 #include "StdEpitech.hpp"
-#include "StdEpitech/ProgramArgs.hpp"
+#include "StdEpitech/TokenizedProgramArgs.hpp"
 #include "Exceptions/FractalArgException.hpp"
 
 #include <SFML/System/Vector2.hpp>

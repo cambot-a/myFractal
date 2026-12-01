@@ -19,8 +19,10 @@ class Render
 {
 public:
     Render(std::vector<uint8_t> imageBytes, sf::Vector2<std::size_t> imageSize);
-    void generatePPM(std::string filename="out");
+    void generatePPM();
+    void generatePPM(const std::string &filename);
 private:
+    static inline constexpr std::string_view defaultFilename = "out";
     std::vector<std::uint8_t> imageBytes_;
     sf::Vector2<std::size_t> imageSize_;
 };
