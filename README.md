@@ -106,7 +106,6 @@ The program exits with code `84` when:
 - `w`, `h` or `t` is 0 (upper bounds TBD);
 - `n` is 0 or negative;
 - a value is not a number, or is `nan` or `inf`;
-- the image name is empty;
 - the frame buffer cannot be allocated.
 
 On error, the program exits with code `84`.
