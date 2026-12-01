@@ -5,7 +5,10 @@
 ** entry point of myFractal
 */
 
+#include "Exceptions/FlagTokenizerException.hpp"
+#include "Exceptions/FractalArgException.hpp"
 #include "Exceptions/FractalException.hpp"
+#include "Exceptions/ProgramArgsException.hpp"
 #include "Fractal/Renderer/AFractalRenderer.hpp"
 #include "Fractal/Renderer/FractalRendererFactory.hpp"
 #include "StdEpitech.hpp"
@@ -17,10 +20,29 @@
 
 int main(int argc, char **argv)
 {
+    int exitStatus = EPI_EXIT_SUCCESS;
+    bool isUserError = false;
+
     try {
-        std::unique_ptr<AFractalRenderer> fractalRenderer =
-            FractalRendererFactory::createRenderer(ProgramArgs(argc, argv));
+        const ProgramArgs programArgs(argc, argv);
+        if (programArgs.isHelpRequested()) {
+            ProgramArgs::printHelp(std::cout);
+            return EPI_EXIT_SUCCESS;
+        }
+        const std::unique_ptr<AFractalRenderer> fractalRenderer =
+            FractalRendererFactory::createRenderer(programArgs);
         fractalRenderer->runRenderer();
+    } catch (const FractalArgException &e) {
+        std::cerr << e.what() << '\n';
+        isUserError = true;
+        exitStatus = EPI_EXIT_FAILURE;
+    } catch (const FlagTokenizerException &e) {
+        std::cerr << e.what() << '\n';
+        isUserError = true;
+        exitStatus = EPI_EXIT_FAILURE;
+    } catch (const ProgramArgsException &e) {
+        std::cerr << e.what() << '\n';
+        return EPI_EXIT_FAILURE;
     } catch (const FractalException &e) {
         std::cerr << e.what() << '\n';
         return EPI_EXIT_FAILURE;
@@ -28,5 +50,12 @@ int main(int argc, char **argv)
         std::cerr << "Unexpected exception : " << e.what() << '\n';
         return EPI_EXIT_FAILURE;
     }
-    return EPI_EXIT_SUCCESS;
+    if (isUserError) {
+        try {
+            ProgramArgs::printHelp(std::cerr);
+        } catch (const ProgramArgsException &e) {
+            std::cerr << e.what() << '\n';
+        }
+    }
+    return exitStatus;
 }
