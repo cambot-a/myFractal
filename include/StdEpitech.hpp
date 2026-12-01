@@ -17,6 +17,7 @@ inline constexpr int EPI_EXIT_FAILURE = 84;
 inline constexpr int EPI_EXIT_SUCCESS = 0;
 inline constexpr int EPI_FUNC_FAILURE = -1;
 inline constexpr int EPI_FUNC_SUCCESS = 0;
+inline constexpr int PROGRAM_BASE = 10;
 
 /**
  * \def WARN_FEATURE
