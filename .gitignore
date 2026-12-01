@@ -3,6 +3,9 @@ myFractal
 myFractal.debug
 crit_tests
 
+# Program-specific files
+*.ppm
+
 # Debug / test objects and coverage data
 debugObjs/
 *.gcda
