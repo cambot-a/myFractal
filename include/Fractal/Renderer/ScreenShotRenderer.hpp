@@ -28,7 +28,7 @@ public:
     ~ScreenShotRenderer() override;
     void runRenderer() override;
 private:
-        std::string fileName_;
+    std::string fileName_;
 };
 
 #endif /* SCREENSHOTRENDERER_HPP_ */
