@@ -8,20 +8,93 @@
 #include "Fractal/FractalArgs.hpp"
 
 #include "Exceptions/FractalArgException.hpp"
-#include "StdEpitech.hpp"
+#include "StdEpitech/NumberParser.hpp"
 #include "StdEpitech/TokenizedProgramArgs.hpp"
+#include "Fractal/FractalArgTokens.hpp"
 
 #include <SFML/System/Vector2.hpp>
 #include <cstddef>
 #include <string>
+#include <string_view>
+#include <thread>
 #include <vector>
 
 FractalArgs::FractalArgs(const TokenizedProgramArgs &programArgs)
     : flags_(programArgs.getArgTokens()),
-      centerOfFrame_(sf::Vector2<double>(0.0F, 0.0F)),
-      ppmResolution_(sf::Vector2<std::size_t>(0U, 0U))
+      threadCount_(getDefaultThreadCount())
 {
-    WARN_FEATURE;  // todo: parse the command line args
+    if (programArgs.getProgramArguments().size() > 1) {
+        throw FractalArgException("FractalArgException: unexpected argument '"
+            + programArgs.getProgramArguments()[1] + "'");
+    }
+    parseZoom();
+    parseCenterOfFrame();
+    parsePpmResolution();
+    parseThreadCount();
+}
+
+std::size_t FractalArgs::getDefaultThreadCount()
+{
+    const unsigned int hardwareThreads = std::thread::hardware_concurrency();
+
+    if (hardwareThreads == 0) {
+        return DEFAULT_THREAD_COUNT_FALLBACK;
+    }
+    return hardwareThreads;
+}
+
+bool FractalArgs::hasFlag(std::string_view flagRegex) const
+{
+    return flags_.contains(std::string(flagRegex));
+}
+
+void FractalArgs::parseZoom()
+{
+    if (!hasFlag(ZOOM_FLAG_REGEX)) {
+        return;
+    }
+    zoom_ = NumberParser::strToDouble(
+        getFractalFlagValue(std::string(ZOOM_FLAG_REGEX))[0]);
+    if (zoom_ <= 0.0) {
+        throw FractalArgException("FractalArgException: zoom must be > 0");
+    }
+}
+
+void FractalArgs::parseCenterOfFrame()
+{
+    if (!hasFlag(CENTER_FLAG_REGEX)) {
+        return;
+    }
+    const std::vector<std::string> &values =
+        getFractalFlagValue(std::string(CENTER_FLAG_REGEX));
+    centerOfFrame_ = {NumberParser::strToDouble(values[0]),
+        NumberParser::strToDouble(values[1])};
+}
+
+void FractalArgs::parsePpmResolution()
+{
+    if (!hasFlag(DESTSIZE_FLAG_REGEX)) {
+        return;
+    }
+    const std::vector<std::string> &values =
+        getFractalFlagValue(std::string(DESTSIZE_FLAG_REGEX));
+    ppmResolution_ = {NumberParser::strToSizeCapped(values[0]),
+        NumberParser::strToSizeCapped(values[1])};
+    if (ppmResolution_.x == 0 || ppmResolution_.y == 0) {
+        throw FractalArgException("FractalArgException: size must be > 0");
+    }
+}
+
+void FractalArgs::parseThreadCount()
+{
+    if (!hasFlag(THREADS_FLAG_REGEX)) {
+        return;
+    }
+    threadCount_ = NumberParser::strToSizeCapped(
+        getFractalFlagValue(std::string(THREADS_FLAG_REGEX))[0]);
+    if (threadCount_ == 0) {
+        throw FractalArgException("FractalArgException: threads must be > 0");
+    }
 }
 
 const std::vector<std::string> &FractalArgs::getFractalFlagValue(
