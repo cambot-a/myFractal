@@ -7,6 +7,8 @@
 
 #include "StdEpitech/TokenizedProgramArgs.hpp"
 
+#include "Exceptions/FractalArgException.hpp"
+
 #include <unordered_map>
 #include <algorithm>
 
@@ -40,7 +42,11 @@ TokenizedProgramArgs::TokenizedProgramArgs(ProgramArgs args,
         if (flagArgumentIter == tokenizerList.end()) {
             this->programArguments_.push_back(arg);
         } else {
-            auto flagArgs = flagArgumentIter->tokenize(argIter, splitArgs.end());
+            auto flagArgs = flagArgumentIter->tokenize(argIter,
+                splitArgs.end());
+            if (this->argTokens_.contains(flagArgs.first)) {
+                throw FractalArgException("FractalArgException: duplicate arg");
+            }
             this->argTokens_.insert({flagArgs.first, flagArgs.second});
         }
     }

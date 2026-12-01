@@ -19,13 +19,16 @@ ScreenShotRenderer::~ScreenShotRenderer()
     WARN_FEATURE;  // todo: destroy the screenshot renderer
 }
 
-ScreenShotRenderer::ScreenShotRenderer(FractalFlags flags,
-                 ScreenPortion screenPortion,
+ScreenShotRenderer::ScreenShotRenderer(ScreenPortion screenPortion,
                  std::size_t workerCount,
-                 std::string fileName
+                 std::vector<std::string> fileName
                 ) : AFractalRenderer::AFractalRenderer(
-                    flags, screenPortion, workerCount), fileName_(fileName)
-{}
+                    screenPortion, workerCount), fileName_("out")
+{
+    if (fileName.size() != 0) {
+        fileName_ = fileName[0];
+    }
+}
 
 void ScreenShotRenderer::runRenderer()
 {

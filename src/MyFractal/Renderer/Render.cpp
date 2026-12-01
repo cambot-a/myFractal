@@ -23,7 +23,8 @@ Render::Render(std::vector<uint8_t> imageBytes,
 
 void Render::generatePPM(std::string filename)
 {
-    std::ofstream imageStream(filename + ".ppm");
+    std::ofstream imageStream(filename + ".ppm",
+        std::ios::trunc);
     std::size_t rgbIndex = 0;
     
     if (!imageStream) {

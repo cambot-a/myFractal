@@ -8,16 +8,14 @@
 #ifndef SCREENSHOTRENDERER_HPP_
     #define SCREENSHOTRENDERER_HPP_
     #include "Fractal/Renderer/AFractalRenderer.hpp"
-    #include "Fractal/FractalFlags.hpp"
     #include "Fractal/ScreenPortion.hpp"
     #include "Fractal/ThreadPool.hpp"
 
 class ScreenShotRenderer final : public AFractalRenderer {
 public:
-    ScreenShotRenderer(FractalFlags flags,
-                     ScreenPortion screenPortion,
+    ScreenShotRenderer(ScreenPortion screenPortion,
                      std::size_t workerCount,
-                     std::string fileName
+                     std::vector<std::string> fileName
                     );
     ScreenShotRenderer(const ScreenShotRenderer &renderer) = delete;
     ScreenShotRenderer &operator=(

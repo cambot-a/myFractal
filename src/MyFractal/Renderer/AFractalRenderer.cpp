@@ -7,25 +7,17 @@
 
 #include "Fractal/Renderer/AFractalRenderer.hpp"
 
-#include "Fractal/FractalFlags.hpp"
 #include "Fractal/ScreenPortion.hpp"
 #include "Fractal/ThreadPool.hpp"
 
 #include <memory>
 #include <utility>
 
-AFractalRenderer::AFractalRenderer(FractalFlags flags,
-                                   ScreenPortion screenPortion,
+AFractalRenderer::AFractalRenderer(ScreenPortion screenPortion,
                                    std::size_t workerCount)
-    : flags_(flags),
-      screenPortion_(std::move(screenPortion)),
+    : screenPortion_(std::move(screenPortion)),
       threadPool_(std::make_shared<ThreadPool>(workerCount))
 {}
-
-const FractalFlags &AFractalRenderer::getFractalFlags() const
-{
-    return flags_;
-}
 
 const ScreenPortion &AFractalRenderer::getScreenPortion() const
 {

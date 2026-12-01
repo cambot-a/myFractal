@@ -24,7 +24,7 @@ int main(int argc, char **argv)
     } catch (const FractalException &e) {
         std::cerr << e.what() << '\n';
         return EPI_EXIT_FAILURE;
-    } catch (const std::exception &e) {
+    } catch (const std::runtime_error &e) {
         std::cerr << "Unexpected exception : " << e.what() << '\n';
         return EPI_EXIT_FAILURE;
     }

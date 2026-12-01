@@ -7,7 +7,6 @@
 
 #include "Fractal/FractalArgs.hpp"
 
-#include "Fractal/FractalFlags.hpp"
 #include "StdEpitech.hpp"
 #include "StdEpitech/ProgramArgs.hpp"
 #include "Exceptions/FractalArgException.hpp"
@@ -15,15 +14,18 @@
 #include <SFML/System/Vector2.hpp>
 #include <cstddef>
 #include <string>
+#include <vector>
 
-FractalArgs::FractalArgs(const ProgramArgs & /*programArgs*/)
-    : centerOfFrame_(sf::Vector2<double>(0.0F, 0.0F)),
+FractalArgs::FractalArgs(const TokenizedProgramArgs & programArgs)
+    : flags_(programArgs.getArgTokens()),
+      centerOfFrame_(sf::Vector2<double>(0.0F, 0.0F)),
       ppmResolution_(sf::Vector2<std::size_t>(0U, 0U))
 {
     WARN_FEATURE;  // todo: parse the command line args
 }
 
-std::string FractalArgs::getFractalFlagValue(std::string flag) const
+const std::vector<std::string> &FractalArgs::getFractalFlagValue(
+    std::string flag) const
 {
     auto flagItem = this->flags_.find(flag);
 
@@ -33,7 +35,7 @@ std::string FractalArgs::getFractalFlagValue(std::string flag) const
     return flagItem->second;
 }
 
-const FractalFlags &FractalArgs::getFlags() const
+const ArgTokens &FractalArgs::getFlags() const
 {
     return flags_;
 }
