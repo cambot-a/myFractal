@@ -9,11 +9,6 @@
 #include "Exceptions/FlagTokenizerException.hpp"
 #include <regex>
 
-    std::regex flagRegex_;
-    std::vector<std::regex> argRegexes_{};
-    std::string regexString_;
-
-
 FlagTokenizer::FlagTokenizer(std::string regexString,
     std::vector<std::string> argRegexes) : regexString_(regexString),
         flagRegex_(regexString.data(), regexString.length())
@@ -34,7 +29,7 @@ std::pair<std::string, std::vector<std::string>> FlagTokenizer::tokenize(
 {
     std::vector<std::string> flagValues = {};
 
-    for (auto argRgx : argRegexes_) {
+    for (const auto &argRgx : argRegexes_) {
         ++item;
         if (item == end) {
             throw FlagTokenizerException(

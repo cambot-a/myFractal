@@ -11,11 +11,11 @@
 #include "Fractal/ThreadPool.hpp"
 
 #include <memory>
-#include <utility>
+#include <cstddef>
 
 AFractalRenderer::AFractalRenderer(ScreenPortion screenPortion,
                                    std::size_t workerCount)
-    : screenPortion_(std::move(screenPortion)),
+    : screenPortion_(screenPortion),
       threadPool_(std::make_shared<ThreadPool>(workerCount))
 {}
 

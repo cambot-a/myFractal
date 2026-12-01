@@ -11,7 +11,6 @@
 
 #include <SFML/System/Vector2.hpp>
 #include <cstddef>
-#include <vector>
 
 ScreenPortion::ScreenPortion(
     const sf::Vector2<std::size_t> & /*ppmResolution*/)

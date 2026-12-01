@@ -9,7 +9,6 @@
 
 #include "StdEpitech.hpp"
 #include "Fractal/ScreenPortion.hpp"
-#include "Fractal/ThreadPool.hpp"
 #include "Fractal/FragmentedScreen.hpp"
 
 #include <cstddef>
