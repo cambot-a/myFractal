@@ -7,7 +7,7 @@
 
 #include "Fractal/Renderer/Render.hpp"
 
-#include "Exceptions/FractalException.hpp"
+#include "Exceptions/ImageWriteException.hpp"
 
 #include <SFML/System/Vector2.hpp>
 #include <cstddef>
@@ -35,7 +35,7 @@ void Render::generatePPM(const std::string &filename)
     std::size_t rgbIndex = 0;
 
     if (!imageStream) {
-        throw FractalException("could not open image stream");
+        throw ImageWriteException("could not open image stream");
     }
     imageStream << std::string(PPM_FORMAT) << "\n"
                 << imageSize_.x << " " << imageSize_.y << " " << PPM_COLOR_DEPTH

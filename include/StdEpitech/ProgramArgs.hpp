@@ -56,9 +56,10 @@ public:
     /**
      * @brief prints the content of the help file to the given stream
      *
-     * @throws ProgramArgsException if the help file cannot be opened
+     * never throws: if the help file cannot be opened, a message saying so is
+     * printed instead
      */
-    static void printHelp(std::ostream &stream);
+    static void printHelp(std::ostream &stream) noexcept;
 private:
     static constexpr std::string_view HELP_FILE_PATH = "docs/HELP.md";
     static constexpr std::string_view HELP_SHORT_FLAG = "-h";

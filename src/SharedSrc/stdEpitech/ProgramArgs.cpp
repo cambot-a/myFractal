@@ -7,8 +7,6 @@
 
 #include "StdEpitech/ProgramArgs.hpp"
 
-#include "Exceptions/ProgramArgsException.hpp"
-
 #include <algorithm>
 #include <cstddef>
 #include <fstream>
@@ -54,15 +52,16 @@ bool ProgramArgs::isHelpRequested() const
     return helpRequested_;
 }
 
-void ProgramArgs::printHelp(std::ostream &stream)
+void ProgramArgs::printHelp(std::ostream &stream) noexcept
 {
-    const std::ifstream helpFile{std::string(HELP_FILE_PATH)};
+    std::ifstream helpFile{std::string(HELP_FILE_PATH)};
 
     if (!helpFile.is_open()) {
-        throw ProgramArgsException("ProgramArgsException: cannot open "
-            + std::string(HELP_FILE_PATH));
+        stream << "help unavailable: cannot open " << HELP_FILE_PATH << '\n';
+        return;
     }
     stream << helpFile.rdbuf();
+    helpFile.close();
 }
 
 void ProgramArgs::detectHelpFlag()

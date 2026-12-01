@@ -7,7 +7,7 @@
 
 #include "StdEpitech/TokenizedProgramArgs.hpp"
 
-#include "Exceptions/FractalArgException.hpp"
+#include "StdEpitech/Exceptions/CommandLineException.hpp"
 #include "StdEpitech/FlagTokenizer.hpp"
 
 #include <algorithm>
@@ -47,7 +47,7 @@ TokenizedProgramArgs::TokenizedProgramArgs(
             auto flagArgs =
                 flagArgumentIter->tokenize(argIter, splitArgs.end());
             if (this->argTokens_.contains(flagArgs.first)) {
-                throw FractalArgException("FractalArgException: duplicate arg");
+                throw CommandLineException("duplicate flag");
             }
             this->argTokens_.insert({flagArgs.first, flagArgs.second});
         }

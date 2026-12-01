@@ -7,7 +7,7 @@
 
 #include "Fractal/FractalArgs.hpp"
 
-#include "Exceptions/FractalArgException.hpp"
+#include "StdEpitech/Exceptions/CommandLineException.hpp"
 #include "StdEpitech/NumberParser.hpp"
 #include "StdEpitech/TokenizedProgramArgs.hpp"
 #include "Fractal/FractalArgTokens.hpp"
@@ -24,7 +24,7 @@ FractalArgs::FractalArgs(const TokenizedProgramArgs &programArgs)
       threadCount_(getDefaultThreadCount())
 {
     if (programArgs.getProgramArguments().size() > 1) {
-        throw FractalArgException("FractalArgException: unexpected argument '"
+        throw CommandLineException("unexpected argument '"
             + programArgs.getProgramArguments()[1] + "'");
     }
     parseZoom();
@@ -56,7 +56,7 @@ void FractalArgs::parseZoom()
     zoom_ = NumberParser::strToDouble(
         getFractalFlagValue(std::string(ZOOM_FLAG_REGEX))[0]);
     if (zoom_ <= 0.0) {
-        throw FractalArgException("FractalArgException: zoom must be > 0");
+        throw CommandLineException("zoom must be > 0");
     }
 }
 
@@ -81,7 +81,7 @@ void FractalArgs::parsePpmResolution()
     ppmResolution_ = {NumberParser::strToSizeCapped(values[0]),
         NumberParser::strToSizeCapped(values[1])};
     if (ppmResolution_.x == 0 || ppmResolution_.y == 0) {
-        throw FractalArgException("FractalArgException: size must be > 0");
+        throw CommandLineException("size must be > 0");
     }
 }
 
@@ -93,7 +93,7 @@ void FractalArgs::parseThreadCount()
     threadCount_ = NumberParser::strToSizeCapped(
         getFractalFlagValue(std::string(THREADS_FLAG_REGEX))[0]);
     if (threadCount_ == 0) {
-        throw FractalArgException("FractalArgException: threads must be > 0");
+        throw CommandLineException("threads must be > 0");
     }
 }
 
@@ -103,7 +103,7 @@ const std::vector<std::string> &FractalArgs::getFractalFlagValue(
     auto flagItem = this->flags_.find(flag);
 
     if (flagItem == flags_.end()) {
-        throw FractalArgException("FractalArgException: argument error");
+        throw CommandLineException("argument error");
     }
     return flagItem->second;
 }

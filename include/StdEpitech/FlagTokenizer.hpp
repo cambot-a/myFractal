@@ -22,6 +22,7 @@ public:
         std::vector<std::string>::const_iterator &item,
         std::vector<std::string>::const_iterator end) const;
 private:
+    static std::regex compileRegex(const std::string &pattern);
     std::string regexString_;
     std::regex flagRegex_;
     std::vector<std::regex> argRegexes_;

@@ -5,24 +5,19 @@
 ** entry point of myFractal
 */
 
-#include "Exceptions/FlagTokenizerException.hpp"
-#include "Exceptions/FractalArgException.hpp"
-#include "Exceptions/FractalException.hpp"
-#include "Exceptions/ProgramArgsException.hpp"
 #include "Fractal/Renderer/AFractalRenderer.hpp"
 #include "Fractal/Renderer/FractalRendererFactory.hpp"
 #include "StdEpitech.hpp"
+#include "StdEpitech/Exceptions/FatalException.hpp"
+#include "StdEpitech/Exceptions/HelpException.hpp"
 #include "StdEpitech/ProgramArgs.hpp"
 
+#include <exception>
 #include <iostream>
 #include <memory>
-#include <stdexcept>
 
 int main(int argc, char **argv)
 {
-    int exitStatus = EPI_EXIT_SUCCESS;
-    bool isUserError = false;
-
     try {
         const ProgramArgs programArgs(argc, argv);
         if (programArgs.isHelpRequested()) {
@@ -32,30 +27,16 @@ int main(int argc, char **argv)
         const std::unique_ptr<AFractalRenderer> fractalRenderer =
             FractalRendererFactory::createRenderer(programArgs);
         fractalRenderer->runRenderer();
-    } catch (const FractalArgException &e) {
+    } catch (const StdEpitech::HelpException &e) {
         std::cerr << e.what() << '\n';
-        isUserError = true;
-        exitStatus = EPI_EXIT_FAILURE;
-    } catch (const FlagTokenizerException &e) {
-        std::cerr << e.what() << '\n';
-        isUserError = true;
-        exitStatus = EPI_EXIT_FAILURE;
-    } catch (const ProgramArgsException &e) {
+        ProgramArgs::printHelp(std::cerr);
+        return EPI_EXIT_FAILURE;
+    } catch (const StdEpitech::FatalException &e) {
         std::cerr << e.what() << '\n';
         return EPI_EXIT_FAILURE;
-    } catch (const FractalException &e) {
-        std::cerr << e.what() << '\n';
-        return EPI_EXIT_FAILURE;
-    } catch (const std::runtime_error &e) {
+    } catch (const std::exception &e) {
         std::cerr << "Unexpected exception : " << e.what() << '\n';
         return EPI_EXIT_FAILURE;
     }
-    if (isUserError) {
-        try {
-            ProgramArgs::printHelp(std::cerr);
-        } catch (const ProgramArgsException &e) {
-            std::cerr << e.what() << '\n';
-        }
-    }
-    return exitStatus;
+    return EPI_EXIT_SUCCESS;
 }

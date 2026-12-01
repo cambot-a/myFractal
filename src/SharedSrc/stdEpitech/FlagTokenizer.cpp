@@ -7,7 +7,8 @@
 
 #include "StdEpitech/FlagTokenizer.hpp"
 
-#include "Exceptions/FlagTokenizerException.hpp"
+#include "StdEpitech/Exceptions/CommandLineException.hpp"
+#include "StdEpitech/Exceptions/FatalException.hpp"
 
 #include <regex>
 #include <string>
@@ -17,10 +18,19 @@
 FlagTokenizer::FlagTokenizer(std::string regexString,
                              const std::vector<std::string> &argRegexes)
     : regexString_(regexString),
-      flagRegex_(regexString.data(), regexString.length())
+      flagRegex_(compileRegex(regexString))
 {
-    for (auto argRgx : argRegexes) {
-        this->argRegexes_.emplace_back(argRgx.data(), argRgx.length());
+    for (const auto &argRgx : argRegexes) {
+        this->argRegexes_.push_back(compileRegex(argRgx));
+    }
+}
+
+std::regex FlagTokenizer::compileRegex(const std::string &pattern)
+{
+    try {
+        return std::regex(pattern);
+    } catch (const std::regex_error &e) {
+        throw StdEpitech::FatalException(e.what());
     }
 }
 
@@ -38,12 +48,10 @@ std::pair<std::string, std::vector<std::string>> FlagTokenizer::tokenize(
     for (const auto &argRgx : argRegexes_) {
         ++item;
         if (item == end) {
-            throw FlagTokenizerException(
-                "FlagTokenizerException : too few arguments in flag arguments");
+            throw CommandLineException("too few values after a flag");
         }
         if (!(std::regex_match(*item, argRgx))) {
-            throw FlagTokenizerException(
-                "FlagTokenizerException : parsing failed in flag arguments");
+            throw CommandLineException("invalid flag value '" + *item + "'");
         }
         flagValues.push_back(*item);
     }

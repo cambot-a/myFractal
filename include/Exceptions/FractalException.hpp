@@ -7,11 +7,11 @@
 
 #ifndef FRACTALEXCEPTION_HPP_
     #define FRACTALEXCEPTION_HPP_
-    #include <stdexcept>
+    #include "StdEpitech/Exceptions/FatalException.hpp"
 
-class FractalException : public std::runtime_error {
+class FractalException : public StdEpitech::FatalException {
 public:
-    using std::runtime_error::runtime_error;
+    using StdEpitech::FatalException::FatalException;
 };
 
 #endif /* FRACTALEXCEPTION_HPP_ */
