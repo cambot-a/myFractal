@@ -31,22 +31,22 @@ set, or, with `-i`, writes a single still frame to a `.ppm` file.
 
 ### Controls
 
-| Key | Action |
-|---|---|
-| arrow keys | move left / right / up / down |
-| `z` | zoom in, on the centre of the window |
-| `s` | zoom out, on the centre of the window |
-| `p` | screenshot of the current frame |
-| `Esc` | close the window |
+| Key        | Action                                |
+| ---------- | ------------------------------------- |
+| arrow keys | move left / right / up / down         |
+| `z`        | zoom in, on the centre of the window  |
+| `s`        | zoom out, on the centre of the window |
+| `p`        | screenshot of the current frame       |
+| `Esc`      | close the window                      |
 
 ### Rules
 
--   Input is ignored while a frame is being rendered, screenshots included.
--   A screenshot is saved as a binary PPM (P3) named after the date, the time
-    and a unique id: `2026-11-24_14-03-12_<uuid>.ppm`.
--   The window cannot be resized.
--   The maximum iteration count, the escape radius and the colour palette are
-    fixed.
+- Input is ignored while a frame is being rendered, screenshots included.
+- A screenshot is saved as a binary PPM (P3) named after the date, the time
+  and a unique id: `2026-11-24_14-03-12_<uuid>.ppm`.
+- The window cannot be resized.
+- The maximum iteration count, the escape radius and the colour palette are
+  fixed.
 
 ## Getting Started
 
@@ -96,11 +96,13 @@ Every option is optional. The default view shows the whole Mandelbrot set
   DEFAULT=`std::thread::hardware_concurrency()` (fallback TBD)
 
 FLAGS:
+
 - `-i|--image=NAME` : instead of opening a window, generate a single still
   frame in the "NAME.ppm" file, as a binary PPM (P3). DEFAULT=out.ppm. An
   existing file is overwritten.
 
 The program exits with code `84` when:
+
 - `w`, `h` or `t` is 0 (upper bounds TBD);
 - `n` is 0 or negative;
 - a value is not a number, or is `nan` or `inf`;
@@ -111,7 +113,7 @@ On error, the program exits with code `84`.
 
 ### Project layout
 
-```
+```sh
 include/                  headers
   Exceptions/             exception types
   ...                     other header files
@@ -182,14 +184,14 @@ function to `stderr`. Both are removed before release.
 
 ### Roadmap
 
-| Milestone | Dates | Content |
-|---|---|---|
-| `feat/single_threaded_image_generation` | 25-26/11 | single threaded image |
-| `feat/basic_work_stealing` | 29/11-2/12 | simple work stealing stack |
-| `feat/window_features` | 1-4/12 | zoom, moves, ppm screenshot |
-| midterm audit | 4/12 | 10h30-11h |
-| `perf/sprint` | 6-9/12 | one benchmark and performance cycle |
-| — | 10-11/12 | quality assurance and bonuses |
+| Milestone                               | Dates      | Content                             |
+| --------------------------------------- | ---------- | ----------------------------------- |
+| `feat/single_threaded_image_generation` | 25-26/11   | single threaded image               |
+| `feat/basic_work_stealing`              | 29/11-2/12 | simple work stealing stack          |
+| `feat/window_features`                  | 1-4/12     | zoom, moves, ppm screenshot         |
+| midterm audit                           | 4/12       | 10h30-11h                           |
+| `perf/sprint`                           | 6-9/12     | one benchmark and performance cycle |
+| —                                       | 10-11/12   | quality assurance and bonuses       |
 
 Delivery: 11/12.
 
