@@ -47,3 +47,7 @@ IncludeCategories:
     - Regex: '^<'               # <system> and <library> headers
       Priority: 2
       SortPriority: 2
+
+# ~~~~~~~~~~ special macro rules ~~~~~~~~~~
+Macros:
+  - "STDEPITECH_EXCEPTION_HANDLER(x)=StdEpitech::ExceptionHandler::handle([&]() { x })"

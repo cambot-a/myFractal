@@ -17,6 +17,6 @@ public:
     using std::runtime_error::runtime_error;
 };
 
-}
+} // namespace StdEpitech
 
 #endif /* STDEPITECH_FATALEXCEPTION_HPP_ */

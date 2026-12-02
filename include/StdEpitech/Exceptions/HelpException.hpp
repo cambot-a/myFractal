@@ -17,6 +17,6 @@ public:
     using FatalException::FatalException;
 };
 
-}
+} // namespace StdEpitech
 
 #endif /* STDEPITECH_HELPEXCEPTION_HPP_ */
