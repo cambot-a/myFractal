@@ -26,7 +26,8 @@ ScreenPortion::ScreenPortion(sf::Vector2<double> topLeft,
       ppmResolution_(ppmResolution)
 {}
 
-ScreenPortion::ScreenPortion(const FractalArgs & /*flags*/)
+ScreenPortion::ScreenPortion(const FractalArgs &flags)
+    : ppmResolution_(flags.getPpmResolution())
 {
     WARN_FEATURE;  // todo:
 }
