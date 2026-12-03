@@ -24,6 +24,11 @@ Render::Render(std::vector<uint8_t> imageBytes,
     : imageBytes_(std::move(imageBytes)), imageSize_(imageSize)
 {}
 
+const std::vector<uint8_t> &Render::getBytes() const
+{
+    return this->imageBytes_;
+}
+
 void Render::generatePPM()
 {
     generatePPM(std::string(DEFAULT_FILENAME));

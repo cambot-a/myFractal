@@ -21,6 +21,7 @@ class Render
 {
 public:
     Render(std::vector<uint8_t> imageBytes, sf::Vector2<std::size_t> imageSize);
+    [[nodiscard]] const std::vector<uint8_t> &getBytes() const;
     void generatePPM();
     void generatePPM(const std::string &filename);
 private:

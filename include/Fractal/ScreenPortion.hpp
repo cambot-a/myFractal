@@ -8,29 +8,51 @@
 #ifndef SCREENPORTION_HPP_
     #define SCREENPORTION_HPP_
     #include <cstddef>
+    #include <SFML/System/Vector3.hpp>
     #include <SFML/System/Vector2.hpp>
     #include "FractalArgs.hpp"
+    #include "Fractal/Renderer/Render.hpp"
+    #include <complex>
+    #include <ostream>
+    #include <vector>
 
 class ScreenPortion {
 public:
-    // sf::Vector2's constructor only stores two numbers and cannot throw
-    // NOLINTBEGIN(cert-err58-cpp)
-    static inline const sf::Vector2<std::size_t> MAX_FRAGMENT_SIZE{
-        384U, 216U};
-    // NOLINTEND(cert-err58-cpp)
     explicit ScreenPortion(const sf::Vector2<std::size_t> & ppmResolution);
     explicit ScreenPortion(const FractalArgs &flags);
-    ScreenPortion(sf::Vector2<double> topLeft,
-        sf::Vector2<double> bottomRight,
+    ScreenPortion(sf::Vector2<double> topRight,
+        sf::Vector2<double> bottomLeft,
         sf::Vector2<std::size_t> ppmResolution);
+    void throwIfCorrupted() const;
     void runRenderer();
-    [[nodiscard]] sf::Vector2<double> getTopLeft() const;
-    [[nodiscard]] sf::Vector2<double> getBottomRight() const;
+    [[nodiscard]] sf::Vector2<double> getTopRight() const;
+    [[nodiscard]] sf::Vector2<double> getBottomLeft() const;
+    [[nodiscard]] sf::Vector2<double> getPortionSize() const;
     [[nodiscard]] sf::Vector2<std::size_t> getPpmResolution() const;
+    [[nodiscard]] Render getRender() const;
+    [[nodiscard]] Render render();
+    void applyZoom(double zoom);
+    void applyMove(sf::Vector2<double> move);
+    friend std::ostream &operator<<(std::ostream &stream,
+        const ScreenPortion &screenPortion);
+    void incrementIter(std::size_t increment);
 private:
-    sf::Vector2<double> topLeft_;
-    sf::Vector2<double> bottomRight_;
+    static inline const std::uint8_t COLOR_DEPTH = 255;
+    static inline const std::size_t MAX_MANDLEBROT_ITER = 10;
+    static inline const double MAX_MANDLEBROT_DERIV = 2.0F;
+    static sf::Vector3<std::uint8_t> pixelShader(double xCoord, double yCoord,
+        double intensity);
+    sf::Vector3<std::uint8_t> renderPixel(std::size_t imageX,
+        std::size_t imageY) const;
+    void addPixelToBuffer(sf::Vector3<std::uint8_t> pixel);
+    sf::Vector2<double> topRight_;
+    sf::Vector2<double> bottomLeft_;
     sf::Vector2<std::size_t> ppmResolution_;
+    sf::Vector2<double> portionSize_{MAX_MANDLEBROT_DERIV * 2,
+        MAX_MANDLEBROT_DERIV * 2};
+    sf::Vector2<double> center_{0, 0};
+    std::vector<std::uint8_t> renderBuffer_;
+    std::size_t iterCount_{MAX_MANDLEBROT_ITER};
 };
 
 #endif /* SCREENPORTION_HPP_ */

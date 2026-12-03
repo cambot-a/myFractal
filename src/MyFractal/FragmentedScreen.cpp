@@ -18,10 +18,10 @@
 #include <vector>
 
 std::vector<ScreenPortion> FragmentedScreen::fragmentScreen(
-    const ScreenPortion & /*screen*/)
+    const ScreenPortion &screen)
 {
     WARN_FEATURE;  // todo: split the screen down to a MAX_FRAGMENT_SIZE
-    return {};
+    return {screen};
 }
 
 FragmentedScreen::FragmentedScreen(const ScreenPortion &screen,
@@ -33,10 +33,11 @@ FragmentedScreen::FragmentedScreen(const ScreenPortion &screen,
     WARN_FEATURE;  // todo : push the work and wait until compleition (RAII)
 }
 
-Render FragmentedScreen::render() const
+Render FragmentedScreen::render()
 {
     WARN_FEATURE;  // todo : blit screen portions in a Render object using index
     const std::vector<std::uint8_t> screenBuffer(
         this->finalRenderSize_.x * this->finalRenderSize_.y * 3, 0);
-    return {screenBuffer, this->finalRenderSize_};
+    screenFragments_[0].runRenderer();
+    return screenFragments_[0].getRender();
 }
