@@ -30,6 +30,7 @@ public:
     [[nodiscard]] sf::Vector2<double> getCenterOfFrame() const;
     [[nodiscard]] sf::Vector2<std::size_t> getPpmResolution() const;
     [[nodiscard]] std::size_t getThreadCount() const;
+    [[nodiscard]] const std::string &getImageName() const;
 private:
     static std::size_t getDefaultThreadCount();
     [[nodiscard]] bool hasFlag(std::string_view flagRegex) const;
@@ -37,11 +38,13 @@ private:
     void parseCenterOfFrame();
     void parsePpmResolution();
     void parseThreadCount();
+    void parseImageName();
     ArgTokens flags_;
     double zoom_{DEFAULT_ZOOM};
     sf::Vector2<double> centerOfFrame_{DEFAULT_CENTER_X, DEFAULT_CENTER_Y};
     sf::Vector2<std::size_t> ppmResolution_{DEFAULT_WIDTH, DEFAULT_HEIGHT};
     std::size_t threadCount_{DEFAULT_THREAD_COUNT_FALLBACK};
+    std::string imageFileName_;
 };
 
 #endif /* FRACTALARGS_HPP_ */

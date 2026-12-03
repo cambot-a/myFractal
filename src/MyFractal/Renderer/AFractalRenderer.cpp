@@ -19,7 +19,7 @@ AFractalRenderer::AFractalRenderer(ScreenPortion screenPortion,
       threadPool_(std::make_shared<ThreadPool>(workerCount))
 {}
 
-const ScreenPortion &AFractalRenderer::getScreenPortion() const
+ScreenPortion &AFractalRenderer::getScreenPortion()
 {
     return screenPortion_;
 }

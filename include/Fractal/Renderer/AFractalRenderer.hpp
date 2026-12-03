@@ -24,7 +24,7 @@ public:
     virtual void runRenderer() = 0;
     virtual ~AFractalRenderer() = default;
 protected:
-    [[nodiscard]] const ScreenPortion &getScreenPortion() const;
+    [[nodiscard]] ScreenPortion &getScreenPortion();
     [[nodiscard]] std::shared_ptr<ThreadPool> getThreadPool() const;
 private:
     ScreenPortion screenPortion_;

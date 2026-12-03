@@ -11,6 +11,7 @@
 #include "Fractal/FractalArgs.hpp"
 #include "Fractal/Renderer/AFractalRenderer.hpp"
 #include "Fractal/Renderer/ScreenShotRenderer.hpp"
+#include "Fractal/Renderer/WindowRenderer.hpp"
 #include "Fractal/ScreenPortion.hpp"
 #include "StdEpitech.hpp"
 #include "StdEpitech/ProgramArgs.hpp"
@@ -37,13 +38,18 @@ FlagTokenizerList FractalRendererFactory::createFlagTokenizers()
 std::unique_ptr<AFractalRenderer> FractalRendererFactory::createRenderer(
     const ProgramArgs &programArgs)
 {
-    WARN_FEATURE;  // todo: examine the flag and return the associated renderer
     const TokenizedProgramArgs tokenizedProgramArgs(
         programArgs, ",=", createFlagTokenizers());
     FractalArgs const fractalArgs(tokenizedProgramArgs);
+    std::size_t threadCount = fractalArgs.getThreadCount();
 
     ScreenPortion const screenPortion(fractalArgs);
-    return std::make_unique<ScreenShotRenderer>(
-        screenPortion, fractalArgs.getThreadCount(),
-        fractalArgs.getFractalFlagValue(std::string(IMAGE_FLAG_REGEX)));
+    if (tokenizedProgramArgs.getArgTokens().contains(
+        std::string(IMAGE_FLAG_REGEX))) {
+        return std::make_unique<ScreenShotRenderer>(
+            screenPortion, threadCount,
+            fractalArgs.getImageName());
+    } else {
+        return std::make_unique<WindowRenderer>(screenPortion, threadCount);
+    }
 }

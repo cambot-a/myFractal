@@ -1,0 +1,119 @@
+/*
+** EPITECH PROJECT, 2026
+** WindowRenderer.cpp
+** File description:
+** WindowRenderer
+*/
+
+#include "Fractal/Renderer/WindowRenderer.hpp"
+
+WindowRenderer::WindowRenderer(ScreenPortion screenPortion,
+    std::size_t workerCount) : AFractalRenderer(screenPortion, workerCount),
+        window_(this->getVideoMode(), "myFractal",
+        sf::Style::Titlebar | sf::Style::Close),
+        keyActions_({
+          {sf::Keyboard::Left, [this]() { move(-(this->moveFactor_), 0.0); }},
+          {sf::Keyboard::Right, [this]() { move(this->moveFactor_, 0.0); }},
+          {sf::Keyboard::Up, [this]() { move(0.0, -(this->moveFactor_)); }},
+          {sf::Keyboard::Down, [this]() { move(0.0, this->moveFactor_); }},
+          {sf::Keyboard::Z, [this]() { zoom(this->zoomFactor_); }},
+          {sf::Keyboard::S, [this]() { zoom(1 / this->zoomFactor_); }},
+          {sf::Keyboard::G, [this]() { iter(this->iterIncrement_); }},
+          {sf::Keyboard::T, [this]() { iter(-(this->iterIncrement_)); }},
+          {sf::Keyboard::Escape, [this]() { window_.close(); }}})
+{
+    sf::Vector2<std::size_t> winSize =
+        this->getScreenPortion().getPpmResolution();
+    if (!texture_.create(winSize.x, winSize.y)) {
+        throw std::runtime_error("could not create the window texture");
+    }
+    rgbaFrame_.reserve(winSize.x * winSize.y * 4);
+    sprite_.setTexture(texture_);
+    window_.setFramerateLimit(WINDOW_FRAMERATE);
+    renderFrame();
+}
+
+sf::VideoMode WindowRenderer::getVideoMode()
+{
+    sf::Vector2<std::size_t> winSize =
+        this->getScreenPortion().getPpmResolution();
+    return {static_cast<unsigned>(winSize.x), static_cast<unsigned>(winSize.y)};
+}
+
+
+void WindowRenderer::runRenderer()
+{
+    sf::Event event{};
+
+    while (window_.isOpen()) {
+        while (window_.pollEvent(event)) {
+            if (event.type == sf::Event::Closed) {
+                window_.close();
+            } else if (event.type == sf::Event::KeyPressed) {
+                handleKey(event.key.code);
+            }
+        }
+        window_.clear();
+        window_.draw(sprite_);
+        window_.display();
+    }
+}
+
+
+void WindowRenderer::renderFrame()
+{
+    std::vector<std::uint8_t> rgbFrame =
+        this->getScreenPortion().render().getBytes();
+    rgbaFrame_.clear();
+    for (std::size_t i = 0; i < rgbFrame.size(); i += 3) {
+        rgbaFrame_.insert(rgbaFrame_.end(),
+            {rgbFrame[i], rgbFrame[i + 1], rgbFrame[i + 2], 255});
+    }
+    texture_.update(rgbaFrame_.data());
+    discardPendingEvents();
+}
+
+void WindowRenderer::discardPendingEvents()
+{
+    sf::Event event{};
+
+    while (window_.pollEvent(event)) {
+        if (event.type == sf::Event::Closed) {
+            window_.close();
+        }
+    }
+}
+
+void WindowRenderer::move(double factorX, double factorY)
+{
+    ScreenPortion &screen = this->getScreenPortion();
+    sf::Vector2<double> moveVector = screen.getPortionSize();
+
+    moveVector = {
+        moveVector.x * factorX,
+        moveVector.y * factorY
+    };
+    screen.applyMove(moveVector);
+    renderFrame();
+}
+
+void WindowRenderer::zoom(double factor)
+{
+    this->getScreenPortion().applyZoom(factor);
+    renderFrame();
+}
+
+void WindowRenderer::iter(std::size_t increment)
+{
+    this->getScreenPortion().incrementIter(increment);
+    renderFrame();
+}
+
+void WindowRenderer::handleKey(sf::Keyboard::Key key)
+{
+    const auto action = keyActions_.find(key);
+
+    if (action != keyActions_.end()) {
+        action->second();
+    }
+}

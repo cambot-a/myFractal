@@ -18,14 +18,14 @@ class ScreenShotRenderer final : public AFractalRenderer {
 public:
     ScreenShotRenderer(ScreenPortion screenPortion,
                      std::size_t workerCount,
-                     std::vector<std::string> fileName
+                     const std::string &fileName
                     );
     ScreenShotRenderer(const ScreenShotRenderer &renderer) = delete;
     ScreenShotRenderer &operator=(
         const ScreenShotRenderer &renderer) = delete;
     ScreenShotRenderer(ScreenShotRenderer &&renderer) = delete;
     ScreenShotRenderer &operator=(ScreenShotRenderer &&renderer) = delete;
-    ~ScreenShotRenderer() override;
+    ~ScreenShotRenderer() override = default;
     void runRenderer() override;
 private:
     std::string fileName_;

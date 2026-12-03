@@ -31,6 +31,7 @@ FractalArgs::FractalArgs(const TokenizedProgramArgs &programArgs)
     parseCenterOfFrame();
     parsePpmResolution();
     parseThreadCount();
+    parseImageName();
 }
 
 std::size_t FractalArgs::getDefaultThreadCount()
@@ -95,6 +96,19 @@ void FractalArgs::parseThreadCount()
     if (threadCount_ == 0) {
         throw CommandLineException("threads must be > 0");
     }
+}
+
+const std::string &FractalArgs::getImageName() const
+{
+    return imageFileName_;
+}
+
+void FractalArgs::parseImageName()
+{
+    if (!hasFlag(IMAGE_FLAG_REGEX)) {
+        return;
+    }
+    imageFileName_ = getFractalFlagValue(std::string(IMAGE_FLAG_REGEX))[0];
 }
 
 const std::vector<std::string> &FractalArgs::getFractalFlagValue(
