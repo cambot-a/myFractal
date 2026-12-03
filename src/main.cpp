@@ -14,6 +14,7 @@
 #include <iostream>
 #include <memory>
 
+// clang-format off
 int main(int argc, char **argv)
 {
     const int codeFailureCheck = STDEPITECH_EXCEPTION_HANDLER(
@@ -32,3 +33,4 @@ int main(int argc, char **argv)
     }
     return EPI_EXIT_SUCCESS;
 }
+// clang-format on

@@ -7,10 +7,10 @@
 
 #include "Fractal/FractalArgs.hpp"
 
+#include "Fractal/FractalArgTokens.hpp"
 #include "StdEpitech/Exceptions/CommandLineException.hpp"
 #include "StdEpitech/NumberParser.hpp"
 #include "StdEpitech/TokenizedProgramArgs.hpp"
-#include "Fractal/FractalArgTokens.hpp"
 
 #include <SFML/System/Vector2.hpp>
 #include <cstddef>
@@ -20,12 +20,11 @@
 #include <vector>
 
 FractalArgs::FractalArgs(const TokenizedProgramArgs &programArgs)
-    : flags_(programArgs.getArgTokens()),
-      threadCount_(getDefaultThreadCount())
+    : flags_(programArgs.getArgTokens()), threadCount_(getDefaultThreadCount())
 {
     if (programArgs.getProgramArguments().size() > 1) {
-        throw CommandLineException("unexpected argument '"
-            + programArgs.getProgramArguments()[1] + "'");
+        throw CommandLineException("unexpected argument '" +
+                                   programArgs.getProgramArguments()[1] + "'");
     }
     parseZoom();
     parseCenterOfFrame();
@@ -69,7 +68,7 @@ void FractalArgs::parseCenterOfFrame()
     const std::vector<std::string> &values =
         getFractalFlagValue(std::string(CENTER_FLAG_REGEX));
     centerOfFrame_ = {NumberParser::strToDouble(values[0]),
-        NumberParser::strToDouble(values[1])};
+                      NumberParser::strToDouble(values[1])};
 }
 
 void FractalArgs::parsePpmResolution()
@@ -80,7 +79,7 @@ void FractalArgs::parsePpmResolution()
     const std::vector<std::string> &values =
         getFractalFlagValue(std::string(DESTSIZE_FLAG_REGEX));
     ppmResolution_ = {NumberParser::strToSizeCapped(values[0]),
-        NumberParser::strToSizeCapped(values[1])};
+                      NumberParser::strToSizeCapped(values[1])};
     if (ppmResolution_.x == 0 || ppmResolution_.y == 0) {
         throw CommandLineException("size must be > 0");
     }

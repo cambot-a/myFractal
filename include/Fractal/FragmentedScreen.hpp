@@ -7,15 +7,14 @@
 
 #ifndef FRAGMENTEDSCREEN_HPP_
     #define FRAGMENTEDSCREEN_HPP_
+    #include "Fractal/Renderer/Render.hpp"
     #include "Fractal/ScreenPortion.hpp"
     #include "Fractal/ThreadPool.hpp"
-    #include "Fractal/Renderer/Render.hpp"
 
-    #include <vector>
-    #include <cstddef>
-    #include <cstdint>
-    #include <memory>
     #include <SFML/System/Vector2.hpp>
+    #include <cstddef>
+    #include <memory>
+    #include <vector>
 
 class FragmentedScreen
 {

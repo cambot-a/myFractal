@@ -7,12 +7,13 @@
 
 #ifndef SCREENPORTION_HPP_
     #define SCREENPORTION_HPP_
-    #include <cstddef>
-    #include <SFML/System/Vector3.hpp>
-    #include <SFML/System/Vector2.hpp>
-    #include "FractalArgs.hpp"
     #include "Fractal/Renderer/Render.hpp"
-    #include <complex>
+    #include "FractalArgs.hpp"
+
+    #include <SFML/System/Vector2.hpp>
+    #include <SFML/System/Vector3.hpp>
+    #include <cstddef>
+    #include <cstdint>
     #include <ostream>
     #include <vector>
 
@@ -35,14 +36,15 @@ public:
     void applyMove(sf::Vector2<double> move);
     friend std::ostream &operator<<(std::ostream &stream,
         const ScreenPortion &screenPortion);
-    void incrementIter(std::size_t increment);
+    void incrementIter(int increment);
 private:
     static inline const std::uint8_t COLOR_DEPTH = 255;
-    static inline const std::size_t MAX_MANDLEBROT_ITER = 10;
+    static inline const std::size_t MIN_MANDLEBROT_ITER = 10;
+    static inline const std::size_t START_MANDLEBROT_ITER = 10;
     static inline const double MAX_MANDLEBROT_DERIV = 2.0F;
     static sf::Vector3<std::uint8_t> pixelShader(double xCoord, double yCoord,
         double intensity);
-    sf::Vector3<std::uint8_t> renderPixel(std::size_t imageX,
+    [[nodiscard]] sf::Vector3<std::uint8_t> renderPixel(std::size_t imageX,
         std::size_t imageY) const;
     void addPixelToBuffer(sf::Vector3<std::uint8_t> pixel);
     sf::Vector2<double> topRight_;
@@ -52,7 +54,7 @@ private:
         MAX_MANDLEBROT_DERIV * 2};
     sf::Vector2<double> center_{0, 0};
     std::vector<std::uint8_t> renderBuffer_;
-    std::size_t iterCount_{MAX_MANDLEBROT_ITER};
+    std::size_t iterCount_{START_MANDLEBROT_ITER};
 };
 
 #endif /* SCREENPORTION_HPP_ */

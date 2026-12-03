@@ -12,10 +12,11 @@
 
 #include <cstddef>
 #include <memory>
+#include <utility>
 
 AFractalRenderer::AFractalRenderer(ScreenPortion screenPortion,
                                    std::size_t workerCount)
-    : screenPortion_(screenPortion),
+    : screenPortion_(std::move(screenPortion)),
       threadPool_(std::make_shared<ThreadPool>(workerCount))
 {}
 

@@ -13,10 +13,10 @@
 #include "Fractal/Renderer/ScreenShotRenderer.hpp"
 #include "Fractal/Renderer/WindowRenderer.hpp"
 #include "Fractal/ScreenPortion.hpp"
-#include "StdEpitech.hpp"
 #include "StdEpitech/ProgramArgs.hpp"
 #include "StdEpitech/TokenizedProgramArgs.hpp"
 
+#include <cstddef>
 #include <memory>
 #include <string>
 
@@ -41,15 +41,13 @@ std::unique_ptr<AFractalRenderer> FractalRendererFactory::createRenderer(
     const TokenizedProgramArgs tokenizedProgramArgs(
         programArgs, ",=", createFlagTokenizers());
     FractalArgs const fractalArgs(tokenizedProgramArgs);
-    std::size_t threadCount = fractalArgs.getThreadCount();
+    std::size_t const threadCount = fractalArgs.getThreadCount();
 
     ScreenPortion const screenPortion(fractalArgs);
     if (tokenizedProgramArgs.getArgTokens().contains(
-        std::string(IMAGE_FLAG_REGEX))) {
-        return std::make_unique<ScreenShotRenderer>(
-            screenPortion, threadCount,
-            fractalArgs.getImageName());
-    } else {
-        return std::make_unique<WindowRenderer>(screenPortion, threadCount);
+            std::string(IMAGE_FLAG_REGEX))) {
+        return std::make_unique<ScreenShotRenderer>(screenPortion, threadCount,
+                                                    fractalArgs.getImageName());
     }
+    return std::make_unique<WindowRenderer>(screenPortion, threadCount);
 }

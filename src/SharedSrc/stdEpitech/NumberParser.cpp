@@ -16,7 +16,7 @@
 #include <string>
 
 std::size_t NumberParser::strToSizeCapped(const std::string &sizeString,
-    std::size_t cap, int base)
+                                          std::size_t cap, int base)
 {
     try {
         const unsigned long long int longPlayerCap =
@@ -24,8 +24,7 @@ std::size_t NumberParser::strToSizeCapped(const std::string &sizeString,
         if (longPlayerCap > cap) {
             throw CommandLineException("flag token out of range");
         }
-        auto playerCap = static_cast<std::size_t>(
-            longPlayerCap);
+        auto playerCap = static_cast<std::size_t>(longPlayerCap);
         return playerCap;
     } catch (std::exception &e) {
         std::cerr << e.what() << '\n';

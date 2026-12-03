@@ -12,13 +12,12 @@
 
     #include <cstddef>
     #include <string>
-    #include <vector>
 
 class ScreenShotRenderer final : public AFractalRenderer {
 public:
     ScreenShotRenderer(ScreenPortion screenPortion,
                      std::size_t workerCount,
-                     const std::string &fileName
+                     std::string fileName
                     );
     ScreenShotRenderer(const ScreenShotRenderer &renderer) = delete;
     ScreenShotRenderer &operator=(

@@ -15,7 +15,7 @@
 class FlagTokenizer
 {
 public:
-    FlagTokenizer(std::string regexString,
+    FlagTokenizer(const std::string &regexString,
         const std::vector<std::string> &argRegexes);
     [[nodiscard]] bool isInstance(const std::string &arg) const;
     std::pair<std::string, std::vector<std::string>> tokenize(

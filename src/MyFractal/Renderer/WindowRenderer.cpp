@@ -7,22 +7,37 @@
 
 #include "Fractal/Renderer/WindowRenderer.hpp"
 
+#include "Fractal/Renderer/AFractalRenderer.hpp"
+#include "Fractal/ScreenPortion.hpp"
+
+#include <SFML/System/Vector2.hpp>
+#include <SFML/Window/Event.hpp>
+#include <SFML/Window/Keyboard.hpp>
+#include <SFML/Window/VideoMode.hpp>
+#include <SFML/Window/WindowStyle.hpp>
+#include <cstddef>
+#include <cstdint>
+#include <stdexcept>
+#include <utility>
+#include <vector>
+
 WindowRenderer::WindowRenderer(ScreenPortion screenPortion,
-    std::size_t workerCount) : AFractalRenderer(screenPortion, workerCount),
-        window_(this->getVideoMode(), "myFractal",
-        sf::Style::Titlebar | sf::Style::Close),
-        keyActions_({
-          {sf::Keyboard::Left, [this]() { move(-(this->moveFactor_), 0.0); }},
-          {sf::Keyboard::Right, [this]() { move(this->moveFactor_, 0.0); }},
-          {sf::Keyboard::Up, [this]() { move(0.0, -(this->moveFactor_)); }},
-          {sf::Keyboard::Down, [this]() { move(0.0, this->moveFactor_); }},
-          {sf::Keyboard::Z, [this]() { zoom(this->zoomFactor_); }},
-          {sf::Keyboard::S, [this]() { zoom(1 / this->zoomFactor_); }},
-          {sf::Keyboard::G, [this]() { iter(this->iterIncrement_); }},
-          {sf::Keyboard::T, [this]() { iter(-(this->iterIncrement_)); }},
-          {sf::Keyboard::Escape, [this]() { window_.close(); }}})
+                               std::size_t workerCount)
+    : AFractalRenderer(std::move(screenPortion), workerCount),
+      window_(this->getVideoMode(), "myFractal",
+              sf::Style::Titlebar | sf::Style::Close),
+      keyActions_(
+          {{sf::Keyboard::Left, [this]() { move(-(this->moveFactor_), 0.0); }},
+           {sf::Keyboard::Right, [this]() { move(this->moveFactor_, 0.0); }},
+           {sf::Keyboard::Up, [this]() { move(0.0, -(this->moveFactor_)); }},
+           {sf::Keyboard::Down, [this]() { move(0.0, this->moveFactor_); }},
+           {sf::Keyboard::Z, [this]() { zoom(this->zoomFactor_); }},
+           {sf::Keyboard::S, [this]() { zoom(1 / this->zoomFactor_); }},
+           {sf::Keyboard::G, [this]() { iter(this->iterIncrement_); }},
+           {sf::Keyboard::T, [this]() { iter(-(this->iterIncrement_)); }},
+           {sf::Keyboard::Escape, [this]() { window_.close(); }}})
 {
-    sf::Vector2<std::size_t> winSize =
+    sf::Vector2<std::size_t> const winSize =
         this->getScreenPortion().getPpmResolution();
     if (!texture_.create(winSize.x, winSize.y)) {
         throw std::runtime_error("could not create the window texture");
@@ -35,12 +50,14 @@ WindowRenderer::WindowRenderer(ScreenPortion screenPortion,
 
 sf::VideoMode WindowRenderer::getVideoMode()
 {
-    sf::Vector2<std::size_t> winSize =
+    sf::Vector2<std::size_t> const winSize =
         this->getScreenPortion().getPpmResolution();
     return {static_cast<unsigned>(winSize.x), static_cast<unsigned>(winSize.y)};
 }
 
-
+// SFML 2.6's sf::Event is a union by design: event.key is the only way to
+// read the pressed key
+// NOLINTBEGIN(cppcoreguidelines-pro-type-union-access)
 void WindowRenderer::runRenderer()
 {
     sf::Event event{};
@@ -58,7 +75,7 @@ void WindowRenderer::runRenderer()
         window_.display();
     }
 }
-
+// NOLINTEND(cppcoreguidelines-pro-type-union-access)
 
 void WindowRenderer::renderFrame()
 {
@@ -66,8 +83,8 @@ void WindowRenderer::renderFrame()
         this->getScreenPortion().render().getBytes();
     rgbaFrame_.clear();
     for (std::size_t i = 0; i < rgbFrame.size(); i += 3) {
-        rgbaFrame_.insert(rgbaFrame_.end(),
-            {rgbFrame[i], rgbFrame[i + 1], rgbFrame[i + 2], 255});
+        rgbaFrame_.insert(rgbaFrame_.end(), {rgbFrame[i], rgbFrame[i + 1],
+                                             rgbFrame[i + 2], OPAQUE_ALPHA});
     }
     texture_.update(rgbaFrame_.data());
     discardPendingEvents();
@@ -89,10 +106,7 @@ void WindowRenderer::move(double factorX, double factorY)
     ScreenPortion &screen = this->getScreenPortion();
     sf::Vector2<double> moveVector = screen.getPortionSize();
 
-    moveVector = {
-        moveVector.x * factorX,
-        moveVector.y * factorY
-    };
+    moveVector = {moveVector.x * factorX, moveVector.y * factorY};
     screen.applyMove(moveVector);
     renderFrame();
 }
@@ -103,7 +117,7 @@ void WindowRenderer::zoom(double factor)
     renderFrame();
 }
 
-void WindowRenderer::iter(std::size_t increment)
+void WindowRenderer::iter(int increment)
 {
     this->getScreenPortion().incrementIter(increment);
     renderFrame();

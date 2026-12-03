@@ -11,10 +11,16 @@
     #include "Fractal/Renderer/AFractalRenderer.hpp"
     #include "Fractal/ScreenPortion.hpp"
 
+    #include <SFML/Graphics/RenderWindow.hpp>
+    #include <SFML/Graphics/Sprite.hpp>
+    #include <SFML/Graphics/Texture.hpp>
+    #include <SFML/Window/Keyboard.hpp>
+    #include <SFML/Window/VideoMode.hpp>
     #include <cstddef>
-    #include <string>
+    #include <cstdint>
+    #include <functional>
+    #include <unordered_map>
     #include <vector>
-    #include <SFML/Graphics.hpp>
 
 class WindowRenderer final : public AFractalRenderer {
 public:
@@ -25,17 +31,19 @@ public:
         const WindowRenderer &renderer) = delete;
     WindowRenderer(WindowRenderer &&renderer) = delete;
     WindowRenderer &operator=(WindowRenderer &&renderer) = delete;
+    ~WindowRenderer() override = default;
     void runRenderer() override;
 private:
     static constexpr double DEFAULT_ZOOM_FACTOR = 3.0;
     static constexpr double DEFAULT_MOVE_FACTOR = 0.4;
-    static constexpr double DEFAULT_ITER_INCREMENT = 50;
+    static constexpr int DEFAULT_ITER_INCREMENT = 50;
+    static constexpr std::uint8_t OPAQUE_ALPHA = 255;
     static constexpr double WINDOW_FRAMERATE = 60;
     void discardPendingEvents();
     void renderFrame();
     void move(double factorX, double factorY);
     void zoom(double factor);
-    void iter(std::size_t increment);
+    void iter(int increment);
     void handleKey(sf::Keyboard::Key key);
     sf::VideoMode getVideoMode();
     sf::RenderWindow window_;
@@ -45,7 +53,7 @@ private:
     std::vector<std::uint8_t> rgbaFrame_;
     double zoomFactor_{DEFAULT_ZOOM_FACTOR};
     double moveFactor_{DEFAULT_MOVE_FACTOR};
-    double iterIncrement_{DEFAULT_ITER_INCREMENT};
+    int iterIncrement_{DEFAULT_ITER_INCREMENT};
 };
 
 #endif /* WINDOWRENDERER_HPP_ */

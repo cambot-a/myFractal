@@ -15,10 +15,9 @@
 #include <utility>
 #include <vector>
 
-FlagTokenizer::FlagTokenizer(std::string regexString,
+FlagTokenizer::FlagTokenizer(const std::string &regexString,
                              const std::vector<std::string> &argRegexes)
-    : regexString_(regexString),
-      flagRegex_(compileRegex(regexString))
+    : regexString_(regexString), flagRegex_(compileRegex(regexString))
 {
     for (const auto &argRgx : argRegexes) {
         this->argRegexes_.push_back(compileRegex(argRgx));

@@ -16,8 +16,7 @@
 #include <functional>
 #include <iostream>
 
-int StdEpitech::ExceptionHandler::handle(
-    const std::function<int()> &riskyCode)
+int StdEpitech::ExceptionHandler::handle(const std::function<int()> &riskyCode)
 {
     int returnValue = EPI_FUNC_SUCCESS;
     try {
