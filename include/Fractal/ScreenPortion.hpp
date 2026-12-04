@@ -21,12 +21,18 @@ class ScreenPortion {
 public:
     explicit ScreenPortion(const sf::Vector2<std::size_t> & ppmResolution);
     explicit ScreenPortion(const FractalArgs &flags);
-    ScreenPortion(sf::Vector2<double> topRight,
+    ScreenPortion(const ScreenPortion &portionToTranslate,
         sf::Vector2<double> bottomLeft,
         sf::Vector2<std::size_t> ppmResolution);
+    ScreenPortion(const ScreenPortion &other, int buffSize);
+    ScreenPortion(const ScreenPortion &other);
+    ScreenPortion &operator=(const ScreenPortion &other);
+    ScreenPortion(ScreenPortion &&other) noexcept = default;
+    ScreenPortion &operator=(ScreenPortion &&other) noexcept = default;
+    ~ScreenPortion() = default;
     void throwIfCorrupted() const;
     void runRenderer();
-    [[nodiscard]] sf::Vector2<double> getTopRight() const;
+    [[nodiscard]] double getPixelSize() const;
     [[nodiscard]] sf::Vector2<double> getBottomLeft() const;
     [[nodiscard]] sf::Vector2<double> getPortionSize() const;
     [[nodiscard]] sf::Vector2<std::size_t> getPpmResolution() const;
@@ -47,11 +53,9 @@ private:
     [[nodiscard]] sf::Vector3<std::uint8_t> renderPixel(std::size_t imageX,
         std::size_t imageY) const;
     void addPixelToBuffer(sf::Vector3<std::uint8_t> pixel);
-    sf::Vector2<double> topRight_;
     sf::Vector2<double> bottomLeft_;
     sf::Vector2<std::size_t> ppmResolution_;
-    sf::Vector2<double> portionSize_{MAX_MANDLEBROT_DERIV * 2,
-        MAX_MANDLEBROT_DERIV * 2};
+    double pixelSize_{0.0};
     sf::Vector2<double> center_{0, 0};
     std::vector<std::uint8_t> renderBuffer_;
     std::size_t iterCount_{START_MANDLEBROT_ITER};
