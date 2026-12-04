@@ -33,14 +33,26 @@ ScreenPortion::ScreenPortion(const sf::Vector2<std::size_t> &ppmResolution)
     throwIfCorrupted();
 }
 
-ScreenPortion::ScreenPortion(const ScreenPortion &portionToCrop,
+ScreenPortion::ScreenPortion(const ScreenPortion &portionToTranslate,
     sf::Vector2<double> bottomLeft,
     sf::Vector2<std::size_t> ppmResolution)
-    : ScreenPortion(portionToCrop)
+    : ScreenPortion(portionToTranslate, -1)
 {
     bottomLeft_ = bottomLeft;
     ppmResolution_ = ppmResolution;
     center_ = bottomLeft_ + (getPortionSize() / 2.0);
+}
+
+ScreenPortion::ScreenPortion(const ScreenPortion &other, int buffSize)
+    : bottomLeft_(other.bottomLeft_),
+      ppmResolution_(other.ppmResolution_),
+      pixelSize_(other.pixelSize_),
+      center_(other.center_),
+      iterCount_(other.iterCount_)
+{
+    if (buffSize != -1) {
+        renderBuffer_.reserve(buffSize);
+    }
 }
 
 ScreenPortion::ScreenPortion(const ScreenPortion &other)
@@ -156,11 +168,6 @@ void ScreenPortion::runRenderer()
     }
 }
 
-sf::Vector2<double> ScreenPortion::getTopRight() const
-{
-    return bottomLeft_ + getPortionSize();
-}
-
 sf::Vector2<double> ScreenPortion::getPortionSize() const
 {
     return {static_cast<double>(ppmResolution_.x) * pixelSize_,
@@ -175,6 +182,11 @@ sf::Vector2<double> ScreenPortion::getBottomLeft() const
 sf::Vector2<std::size_t> ScreenPortion::getPpmResolution() const
 {
     return ppmResolution_;
+}
+
+double ScreenPortion::getPixelSize() const
+{
+    return this->pixelSize_;
 }
 
 Render ScreenPortion::getRender() const
