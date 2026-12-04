@@ -11,16 +11,57 @@
 #include "Fractal/ScreenPortion.hpp"
 #include "Fractal/ThreadPool.hpp"
 #include "StdEpitech.hpp"
+#include "Exceptions/FractalException.hpp"
 
+#include <SFML/System/Vector2.hpp>
 #include <cstdint>
 #include <memory>
 #include <utility>
 #include <vector>
+#include <cmath>
+
+ScreenPortion FragmentedScreen::getQuad(const ScreenPortion &portion,
+    const sf::Vector2<std::size_t> &targetPortionSize,
+    const QuadSelect quadSelect)
+{
+    if (targetPortionSize.x == 0 || targetPortionSize.y == 0) {
+        throw FractalException("target screen quadrant size has surface of 0");
+    }
+    sf::Vector2<std::size_t> portionSize = portion.getPpmResolution();
+    sf::Vector2<double> portionCds = portion.getBottomLeft();
+    sf::Vector2<double> quadGridDims = {
+        static_cast<double>(portionSize.x) /
+        static_cast<double>(targetPortionSize.x),
+        static_cast<double>(portionSize.y) /
+        static_cast<double>(targetPortionSize.y)
+    };
+    if (quadGridDims.x > quadGridDims.y) {
+        if (quadSelect == FragmentedScreen::QuadSelect::QUAD1) {
+            portionSize.x = ceil(static_cast<double>(portionSize.x) / 2.0F);
+        } else {
+            portionSize.x = floor(static_cast<double>(portionSize.x) / 2.0F);
+        }
+    } else {
+        if (quadSelect == FragmentedScreen::QuadSelect::QUAD1) {
+            portionSize.y = ceil(static_cast<double>(portionSize.y) / 2.0F);
+        } else {
+            portionSize.y = floor(static_cast<double>(portionSize.y) / 2.0F);
+        }
+    }
+    // sf::Vector2<std::size_t> gridCds = {quadIndex % };
+    // sf::Vector2<double> quadTopRight = {gridQuadDims.x};
+    // sf::Vector2<double> quadBottomLeft = {gridQuadDims.x};
+}
 
 std::vector<ScreenPortion> FragmentedScreen::fragmentScreen(
     const ScreenPortion &screen)
 {
-    WARN_FEATURE;  // todo: split the screen down to a MAX_FRAGMENT_SIZE
+    sf::Vector2<std::size_t> portionSize = screen.getPpmResolution();
+
+    if (portionSize.x > MAX_FRAGMENT_SIZE.x ||
+        portionSize.y > MAX_FRAGMENT_SIZE.y) {
+        fragmentScreen();
+    }
     return {screen};
 }
 

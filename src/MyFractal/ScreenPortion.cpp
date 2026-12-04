@@ -23,48 +23,58 @@
 #include <utility>
 
 ScreenPortion::ScreenPortion(const sf::Vector2<std::size_t> &ppmResolution)
-    : topRight_({MAX_MANDLEBROT_DERIV, MAX_MANDLEBROT_DERIV}),
-      bottomLeft_({-(MAX_MANDLEBROT_DERIV), -(MAX_MANDLEBROT_DERIV)}),
-      ppmResolution_(ppmResolution)
+    : ppmResolution_(ppmResolution),
+      pixelSize_(MAX_MANDLEBROT_DERIV * 2 /
+                 static_cast<double>(std::min(ppmResolution.x,
+                                              ppmResolution.y)))
 {
-    const double aspectRatio = static_cast<double>(ppmResolution.x) /
-                               static_cast<double>(ppmResolution.y);
-
-    if (aspectRatio > 1.0F) {
-        portionSize_.x *= aspectRatio;
-        bottomLeft_.x = -(portionSize_.x / 2);
-        topRight_.x = portionSize_.x / 2;
-    } else {
-        portionSize_.y /= aspectRatio;
-        bottomLeft_.y = -(portionSize_.y / 2);
-        topRight_.y = portionSize_.y / 2;
-    }
-    throwIfCorrupted();
-}
-
-ScreenPortion::ScreenPortion(sf::Vector2<double> topRight,
-                             sf::Vector2<double> bottomLeft,
-                             sf::Vector2<std::size_t> ppmResolution)
-    : topRight_(topRight),
-      bottomLeft_(bottomLeft),
-      ppmResolution_(ppmResolution),
-      portionSize_({topRight.x - bottomLeft.x, topRight.y - bottomLeft.y}),
-      center_(bottomLeft.x + (portionSize_.x / 2),
-              bottomLeft.y + (portionSize_.y / 2))
-{
+    bottomLeft_ = center_ - (getPortionSize() / 2.0);
     renderBuffer_.reserve(ppmResolution.x * ppmResolution.y * 3);
     throwIfCorrupted();
 }
 
+ScreenPortion::ScreenPortion(const ScreenPortion &portionToCrop,
+    sf::Vector2<double> bottomLeft,
+    sf::Vector2<std::size_t> ppmResolution)
+    : ScreenPortion(portionToCrop)
+{
+    bottomLeft_ = bottomLeft;
+    ppmResolution_ = ppmResolution;
+    center_ = bottomLeft_ + (getPortionSize() / 2.0);
+}
+
+ScreenPortion::ScreenPortion(const ScreenPortion &other)
+    : bottomLeft_(other.bottomLeft_),
+      ppmResolution_(other.ppmResolution_),
+      pixelSize_(other.pixelSize_),
+      center_(other.center_),
+      renderBuffer_(other.renderBuffer_),
+      iterCount_(other.iterCount_)
+{
+    renderBuffer_.reserve(ppmResolution_.x * ppmResolution_.y * 3);
+}
+
+ScreenPortion &ScreenPortion::operator=(const ScreenPortion &other)
+{
+    if (this != &other) {
+        bottomLeft_ = other.bottomLeft_;
+        ppmResolution_ = other.ppmResolution_;
+        pixelSize_ = other.pixelSize_;
+        center_ = other.center_;
+        renderBuffer_ = other.renderBuffer_;
+        iterCount_ = other.iterCount_;
+        renderBuffer_.reserve(ppmResolution_.x * ppmResolution_.y * 3);
+    }
+    return *this;
+}
+
 void ScreenPortion::throwIfCorrupted() const
 {
-    const std::array values = {topRight_.x,   topRight_.y,    bottomLeft_.x,
-                               bottomLeft_.y, portionSize_.x, portionSize_.y,
-                               center_.x,     center_.y};
+    const std::array values = {bottomLeft_.x, bottomLeft_.y, pixelSize_,
+                               center_.x, center_.y};
     const bool isAllFinite = std::ranges::all_of(
         values, [](double value) { return std::isfinite(value); });
-    if (!isAllFinite || topRight_.x <= bottomLeft_.x ||
-        topRight_.y <= bottomLeft_.y || ppmResolution_.x == 0 ||
+    if (!isAllFinite || pixelSize_ <= 0.0 || ppmResolution_.x == 0 ||
         ppmResolution_.y == 0) {
         throw FractalException("corrupted screenportion information");
     }
@@ -72,23 +82,15 @@ void ScreenPortion::throwIfCorrupted() const
 
 void ScreenPortion::applyZoom(double zoom)
 {
-    portionSize_ = portionSize_ * (1.0F / zoom);
-
-    topRight_ = {center_.x + (portionSize_.x / 2),
-                 center_.y + (portionSize_.y / 2)};
-    bottomLeft_ = {center_.x - (portionSize_.x / 2),
-                   center_.y - (portionSize_.y / 2)};
+    pixelSize_ /= zoom;
+    bottomLeft_ = center_ - (getPortionSize() / 2.0);
     throwIfCorrupted();
 }
 
 void ScreenPortion::applyMove(sf::Vector2<double> move)
 {
     center_ = center_ + move;
-
-    topRight_ = {center_.x + (portionSize_.x / 2),
-                 center_.y + (portionSize_.y / 2)};
-    bottomLeft_ = {center_.x - (portionSize_.x / 2),
-                   center_.y - (portionSize_.y / 2)};
+    bottomLeft_ = center_ - (getPortionSize() / 2.0);
     throwIfCorrupted();
 }
 
@@ -119,12 +121,8 @@ sf::Vector3<std::uint8_t> ScreenPortion::renderPixel(std::size_t imageX,
                                                      std::size_t imageY) const
 {
     const std::complex<double> pixelValue(
-        this->bottomLeft_.x +
-            (static_cast<double>(imageX) /
-             static_cast<double>(ppmResolution_.x) * this->portionSize_.x),
-        this->bottomLeft_.y +
-            (static_cast<double>(imageY) /
-             static_cast<double>(ppmResolution_.y) * this->portionSize_.y));
+        this->bottomLeft_.x + (static_cast<double>(imageX) * pixelSize_),
+        this->bottomLeft_.y + (static_cast<double>(imageY) * pixelSize_));
     double pixelIntensity = 0.0F;
     std::complex<double> derivate(0, 0);
     std::size_t iterations = 0;
@@ -160,12 +158,13 @@ void ScreenPortion::runRenderer()
 
 sf::Vector2<double> ScreenPortion::getTopRight() const
 {
-    return topRight_;
+    return bottomLeft_ + getPortionSize();
 }
 
 sf::Vector2<double> ScreenPortion::getPortionSize() const
 {
-    return this->portionSize_;
+    return {static_cast<double>(ppmResolution_.x) * pixelSize_,
+            static_cast<double>(ppmResolution_.y) * pixelSize_};
 }
 
 sf::Vector2<double> ScreenPortion::getBottomLeft() const
@@ -193,14 +192,11 @@ std::ostream &operator<<(std::ostream &stream,
                          const ScreenPortion &screenPortion)
 {
     stream << "ScreenPortion {\n"
-           << "    topRight: " << screenPortion.topRight_.x << ", "
-           << screenPortion.topRight_.y << '\n'
            << "    bottomLeft: " << screenPortion.bottomLeft_.x << ", "
            << screenPortion.bottomLeft_.y << '\n'
            << "    center: " << screenPortion.center_.x << ", "
            << screenPortion.center_.y << '\n'
-           << "    portionSize: " << screenPortion.portionSize_.x << " x "
-           << screenPortion.portionSize_.y << '\n'
+           << "    pixelSize: " << screenPortion.pixelSize_ << '\n'
            << "    ppmResolution: " << screenPortion.ppmResolution_.x << " x "
            << screenPortion.ppmResolution_.y << '\n'
            << "    renderBuffer: " << screenPortion.renderBuffer_.size()
