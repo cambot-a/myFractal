@@ -140,6 +140,17 @@ When AI drafted part of a commit, the commit carries a co-author trailer (see
     -   Without `LACKEY`, nothing changes: the rules apply as written. When
         the user explicitly lifts a rule, Claude follows that; otherwise
         Claude asks, or does not do it.
+-   **`REMIND`**: when the user's prompt starts with `REMIND`, Claude writes
+    in the chat a one-line recap of everything done since the last commit,
+    to be used as the commit message.
+    -   Claude reads the staged changes (`git diff --cached`). If nothing is
+        staged, it uses the unstaged changes instead and says so.
+    -   The line follows the conventional commit format (10.1), with the
+        wording the user's commits already use (lowercase, past tense, e.g.
+        `feat: added ...`).
+    -   Claude only writes the message: it does not stage, commit or push
+        (10.2). It may add one short note when something in the changes
+        looks worth checking before committing.
 -   **Claude never changes anything it was not asked to change.** Concerns and
     questions are mentioned in chat, or written in a `*_review.md` file that
     Claude may create at any time without asking, then points the user to.
