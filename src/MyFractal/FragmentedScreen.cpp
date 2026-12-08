@@ -78,17 +78,19 @@ std::vector<ScreenPtionFragment> FragmentedScreen::fragmentScreen(
         screen.getPpmResolution();
     const std::size_t screenPixelCount =
         screenResolution.x * screenResolution.y;
-    const std::size_t fragmentCount = screenPixelCount % MAX_FRAGMENT_SIZE;
-    std::size_t fragmentRest = screenPixelCount - fragmentCount;
+    const std::size_t fragmentCount = screenPixelCount %
+        (MAX_FRAGMENT_SIZE - 1);
+    std::size_t fragmentRemainder = screenPixelCount -
+        (fragmentCount * (MAX_FRAGMENT_SIZE - 1));
     std::size_t currentFragmentSize = 0;
     std::size_t fragmentIndex = 0;
     // std::vector<ScreenPtionFragment> fragments = {fragmentCount};
     std::vector<ScreenPtionFragment> fragments = {};
 
     for (std::size_t i = 0; i < fragmentCount; ++i) {
-        if (fragmentRest != 0) {
+        if (fragmentRemainder != 0) {
             currentFragmentSize = MAX_FRAGMENT_SIZE;
-            fragmentRest--;
+            fragmentRemainder--;
         } else {
             currentFragmentSize = MAX_FRAGMENT_SIZE - 1;
         }
@@ -107,12 +109,33 @@ FragmentedScreen::FragmentedScreen(const ScreenPortion &screen,
     WARN_FEATURE;  // todo : push the work and wait until compleition (RAII)
 }
 
+void FragmentedScreen::postWork()
+{
+    for (auto &fragment : this->screenFragments_) {
+        this->threadPool_->post([&fragment]() {fragment.renderFragment();});
+    }
+}
+
+Render FragmentedScreen::defragment()
+{
+    std::vector<std::uint8_t> renderBuffer = std::vector<std::uint8_t>(
+        this->finalRenderSize_.x * this->finalRenderSize_.y * 3);
+
+    for (auto &fragment : screenFragments_) {
+        std::vector<std::uint8_t> bufferFragment = fragment.extractRenderedMemory();
+        if (bufferFragment.size() == 0) {
+            throw FractalException("cannot defragment the screen");
+        }
+        renderBuffer.insert(renderBuffer.end(), bufferFragment.begin(), bufferFragment.end());
+    }
+    return {std::move(renderBuffer), this->finalRenderSize_};
+}
+
 Render FragmentedScreen::render()
 {
-    WARN_FEATURE;  // todo : blit screen portions in a Render object using index
-    // const std::vector<std::uint8_t> screenBuffer(
-        // this->finalRenderSize_.x * this->finalRenderSize_.y * 3, 0);
-    // screenFragments_[0].runRenderer();
-    // return screenFragments_[0].getRender();
-    throw FractalException("cannot defragment the screen");
+    const std::vector<std::uint8_t> screenBuffer(
+        this->finalRenderSize_.x * this->finalRenderSize_.y * 3, 0);
+    this->postWork();
+    this->threadPool_->waitForIdle();
+    return this->defragment();
 }

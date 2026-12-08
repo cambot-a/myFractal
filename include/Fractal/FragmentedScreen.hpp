@@ -40,6 +40,8 @@ private:
         // const ScreenPortion &screen);
     static inline const std::size_t MAX_FRAGMENT_SIZE = 82944U;
     std::vector<ScreenPtionFragment> fragmentScreen(const ScreenPortion &screen);
+    void postWork();
+    Render defragment();
     std::vector<ScreenPtionFragment> screenFragments_;
     std::shared_ptr<ThreadPool> threadPool_;
     sf::Vector2<std::size_t> finalRenderSize_;
