@@ -44,21 +44,32 @@ public:
         const ScreenPortion &screenPortion);
     void incrementIter(int increment);
 private:
-    static inline const std::uint8_t COLOR_DEPTH = 255;
-    static inline const std::size_t MIN_MANDLEBROT_ITER = 10;
-    static inline const std::size_t START_MANDLEBROT_ITER = 10;
-    static inline const double MAX_MANDLEBROT_DERIV = 2.0F;
-    static sf::Vector3<std::uint8_t> pixelShader(double xCoord, double yCoord,
-        double intensity);
-    [[nodiscard]] sf::Vector3<std::uint8_t> renderPixel(std::size_t imageX,
-        std::size_t imageY) const;
-    void addPixelToBuffer(sf::Vector3<std::uint8_t> pixel);
+    /**
+     * @class MandleBrotShader
+     *
+     * @brief the Mandelbrot computations of a ScreenPortion, as static
+     * functions only
+     */
+    class MandleBrotShader {
+    public:
+        static inline const std::uint8_t COLOR_DEPTH = 255;
+        static inline const std::size_t MIN_MANDLEBROT_ITER = 10;
+        static inline const std::size_t START_MANDLEBROT_ITER = 10;
+        static inline const double MAX_MANDLEBROT_DERIV = 2.0F;
+        static sf::Vector3<std::uint8_t> pixelShader(double xCoord,
+            double yCoord, double intensity);
+        [[nodiscard]] static sf::Vector3<std::uint8_t> renderPixel(
+            const ScreenPortion &portion, std::size_t imageX,
+            std::size_t imageY);
+        static void addPixelToBuffer(std::vector<std::uint8_t> &buffer,
+            sf::Vector3<std::uint8_t> pixel);
+    };
     sf::Vector2<double> bottomLeft_;
     sf::Vector2<std::size_t> ppmResolution_;
     double pixelSize_{0.0};
     sf::Vector2<double> center_{0, 0};
     std::vector<std::uint8_t> renderBuffer_;
-    std::size_t iterCount_{START_MANDLEBROT_ITER};
+    std::size_t iterCount_{MandleBrotShader::START_MANDLEBROT_ITER};
 };
 
 #endif /* SCREENPORTION_HPP_ */
