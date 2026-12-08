@@ -20,9 +20,15 @@
 class FragmentedScreen
 {
 public:
-    explicit FragmentedScreen(const ScreenPortion &screen);
+    explicit FragmentedScreen(ScreenPortion &&screen);
     [[nodiscard]] Render render(std::unique_ptr<ThreadPool> &threadPool);
+    [[nodiscard]] sf::Vector2<std::size_t> getPpmResolution() const;
+    void applyZoom(double factor);
+    void incrementIter(int increment);
+    [[nodiscard]] sf::Vector2<double> getPortionSize() const;
+    void applyMove(sf::Vector2<double> moveVector);
 private:
+    void reFragmentIfDirty();
     enum class QuadSelect : std::uint8_t {
         QUAD1,
         QUAD2
@@ -39,10 +45,11 @@ private:
         // const ScreenPortion &screen);
     static inline const std::size_t MAX_FRAGMENT_SIZE = 82944U;
     std::vector<ScreenPtionFragment> fragmentScreen(const ScreenPortion &screen);
-    void postWork(std::unique_ptr<ThreadPool> &threadPool);
     Render defragment();
-    std::vector<ScreenPtionFragment> screenFragments_;
+    std::vector<ScreenPtionFragment> screenFragments_{};
     sf::Vector2<std::size_t> finalRenderSize_;
+    ScreenPortion screen_;
+    bool dirty_{true};
 };
 
 #endif /* FRAGMENTEDSCREEN_HPP_ */

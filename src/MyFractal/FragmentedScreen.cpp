@@ -100,17 +100,10 @@ std::vector<ScreenPtionFragment> FragmentedScreen::fragmentScreen(
     return fragments;
 }
 
-FragmentedScreen::FragmentedScreen(const ScreenPortion &screen)
-    : screenFragments_(fragmentScreen(screen)),
-      finalRenderSize_(screen.getPpmResolution())
+FragmentedScreen::FragmentedScreen(ScreenPortion &&screen)
+    : finalRenderSize_(screen.getPpmResolution()),
+      screen_(std::move(screen))
 {}
-
-void FragmentedScreen::postWork(std::unique_ptr<ThreadPool> &threadPool)
-{
-    for (auto &fragment : this->screenFragments_) {
-        threadPool->post([&fragment]() { fragment.renderFragment(); });
-    }
-}
 
 Render FragmentedScreen::defragment()
 {
@@ -129,7 +122,46 @@ Render FragmentedScreen::defragment()
 
 Render FragmentedScreen::render(std::unique_ptr<ThreadPool> &threadPool)
 {
-    this->postWork(threadPool);
+    reFragmentIfDirty();
+    for (auto &fragment : this->screenFragments_) {
+        threadPool->post([&fragment]() { fragment.renderFragment(); });
+    }
     threadPool->waitForIdle();
     return this->defragment();
+}
+
+sf::Vector2<std::size_t> FragmentedScreen::getPpmResolution() const
+{
+    return this->screen_.getPpmResolution();
+}
+
+void FragmentedScreen::reFragmentIfDirty()
+{
+    if (dirty_) {
+        dirty_ = false;
+        screenFragments_ = fragmentScreen(screen_);
+    }
+}
+
+void FragmentedScreen::applyZoom(double factor)
+{
+    this->screen_.applyZoom(factor);
+    dirty_ = true;
+}
+
+void FragmentedScreen::incrementIter(int increment)
+{
+    this->screen_.incrementIter(increment);
+    dirty_ = true;
+}
+
+sf::Vector2<double> FragmentedScreen::getPortionSize() const
+{
+    return this->screen_.getPortionSize();
+}
+
+void FragmentedScreen::applyMove(sf::Vector2<double> moveVector)
+{
+    this->screen_.applyMove(moveVector);
+    dirty_ = true;
 }

@@ -7,6 +7,8 @@
 
 #include "Fractal/Renderer/AFractalRenderer.hpp"
 
+#include "Fractal/FragmentedScreen.hpp"
+#include "Fractal/Renderer/Render.hpp"
 #include "Fractal/ScreenPortion.hpp"
 #include "Fractal/ThreadPool.hpp"
 
@@ -16,13 +18,18 @@
 
 AFractalRenderer::AFractalRenderer(ScreenPortion screenPortion,
                                    std::size_t workerCount)
-    : screenPortion_(std::move(screenPortion)),
+    : fragmentedScreenPortion_(std::move(screenPortion)),
       threadPool_(std::make_unique<ThreadPool>(workerCount))
 {}
 
-ScreenPortion &AFractalRenderer::getScreenPortion()
+Render AFractalRenderer::render()
 {
-    return screenPortion_;
+    return this->fragmentedScreenPortion_.render(this->threadPool_);
+}
+
+FragmentedScreen &AFractalRenderer::getFragmentedScreenPortion()
+{
+    return fragmentedScreenPortion_;
 }
 
 std::unique_ptr<ThreadPool> &AFractalRenderer::getThreadPool()

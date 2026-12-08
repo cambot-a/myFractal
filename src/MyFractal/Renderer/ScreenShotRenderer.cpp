@@ -25,7 +25,7 @@ ScreenShotRenderer::ScreenShotRenderer(ScreenPortion screenPortion,
 
 void ScreenShotRenderer::runRenderer()
 {
-    FragmentedScreen screenFragment(this->getScreenPortion());
+    FragmentedScreen &screenFragment = this->getFragmentedScreenPortion();
     Render imageRender = screenFragment.render(this->getThreadPool());
 
     if (this->fileName_.empty()) {

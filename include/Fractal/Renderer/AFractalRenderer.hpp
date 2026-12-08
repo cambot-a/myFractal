@@ -7,6 +7,8 @@
 
 #ifndef AFRACTALRENDERER_HPP_
     #define AFRACTALRENDERER_HPP_
+    #include "Fractal/FragmentedScreen.hpp"
+    #include "Fractal/Renderer/Render.hpp"
     #include "Fractal/ScreenPortion.hpp"
     #include "Fractal/ThreadPool.hpp"
     #include <cstddef>
@@ -24,10 +26,11 @@ public:
     virtual void runRenderer() = 0;
     virtual ~AFractalRenderer() = default;
 protected:
-    [[nodiscard]] ScreenPortion &getScreenPortion();
+    [[nodiscard]] Render render();
+    [[nodiscard]] FragmentedScreen &getFragmentedScreenPortion();
     [[nodiscard]] std::unique_ptr<ThreadPool> &getThreadPool();
 private:
-    ScreenPortion screenPortion_;
+    FragmentedScreen fragmentedScreenPortion_;
     std::unique_ptr<ThreadPool> threadPool_;
 };
 
