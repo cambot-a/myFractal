@@ -8,6 +8,7 @@
 #include "Fractal/Renderer/Render.hpp"
 
 #include "Exceptions/ImageWriteException.hpp"
+#include "Fractal/ScreenPortion.hpp"
 
 #include <SFML/System/Vector2.hpp>
 #include <cstddef>
@@ -43,7 +44,9 @@ void Render::generatePPM(const std::string &filename)
         throw ImageWriteException("could not open image stream");
     }
     imageStream << std::string(PPM_FORMAT) << "\n"
-                << imageSize_.x << " " << imageSize_.y << " " << PPM_COLOR_DEPTH
+                << imageSize_.x << " " << imageSize_.y << " "
+                << static_cast<unsigned int>(
+                       ScreenPortion::MandleBrotShader::COLOR_DEPTH)
                 << "\n";
     for (auto byte : imageBytes_) {
         imageStream << static_cast<int>(byte);

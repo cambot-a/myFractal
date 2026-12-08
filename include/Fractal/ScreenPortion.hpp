@@ -43,7 +43,6 @@ public:
     friend std::ostream &operator<<(std::ostream &stream,
         const ScreenPortion &screenPortion);
     void incrementIter(int increment);
-private:
     /**
      * @class MandleBrotShader
      *
@@ -56,14 +55,19 @@ private:
         static inline const std::size_t MIN_MANDLEBROT_ITER = 10;
         static inline const std::size_t START_MANDLEBROT_ITER = 10;
         static inline const double MAX_MANDLEBROT_DERIV = 2.0F;
-        static sf::Vector3<std::uint8_t> pixelShader(double xCoord,
-            double yCoord, double intensity);
-        [[nodiscard]] static sf::Vector3<std::uint8_t> renderPixel(
+        [[nodiscard]] static std::vector<std::uint8_t> renderPixel(
             const ScreenPortion &portion, std::size_t imageX,
             std::size_t imageY);
+        [[nodiscard]] static std::vector<std::uint8_t> renderPixel(
+            sf::Vector2<double> coord,
+            std::size_t iterCount = START_MANDLEBROT_ITER);
         static void addPixelToBuffer(std::vector<std::uint8_t> &buffer,
             sf::Vector3<std::uint8_t> pixel);
+        static std::vector<std::uint8_t> pixelShader(double real,
+                                                     double imaginary,
+                                                     double intensity);
     };
+private:
     sf::Vector2<double> bottomLeft_;
     sf::Vector2<std::size_t> ppmResolution_;
     double pixelSize_{0.0};

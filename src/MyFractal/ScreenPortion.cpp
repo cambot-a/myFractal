@@ -122,37 +122,46 @@ ScreenPortion::ScreenPortion(const FractalArgs &flags)
     this->applyMove(flags.getCenterOfFrame());
 }
 
-sf::Vector3<std::uint8_t> ScreenPortion::MandleBrotShader::pixelShader(
-    double /*xCompleition*/, double /*yCompleition*/, double intensity)
+std::vector<std::uint8_t> ScreenPortion::MandleBrotShader::pixelShader(
+    double /*real*/, double /*imaginary*/, double intensity)
 {
     return {static_cast<std::uint8_t>(round(COLOR_DEPTH * intensity)), 0, 0};
 }
 
-sf::Vector3<std::uint8_t> ScreenPortion::MandleBrotShader::renderPixel(
-    const ScreenPortion &portion, std::size_t imageX, std::size_t imageY)
+std::vector<std::uint8_t> ScreenPortion::MandleBrotShader::renderPixel(
+                                                 sf::Vector2<double> coord,
+                                                 std::size_t iterCount)
 {
-    const std::complex<double> pixelValue(
-        portion.bottomLeft_.x +
-            (static_cast<double>(imageX) * portion.pixelSize_),
-        portion.bottomLeft_.y +
-            (static_cast<double>(imageY) * portion.pixelSize_));
+    const std::complex<double> pixelValue(coord.x, coord.y);
     double pixelIntensity = 0.0F;
     std::complex<double> derivate(0, 0);
     std::size_t iterations = 0;
 
-    while (abs(derivate) < MAX_MANDLEBROT_DERIV &&
-           iterations <= portion.iterCount_) {
+    while (abs(derivate) < MAX_MANDLEBROT_DERIV && iterations <= iterCount) {
         derivate = derivate * derivate + pixelValue;
         iterations++;
     }
-    if (iterations < portion.iterCount_) {
-        pixelIntensity = static_cast<double>(iterations) /
-                         static_cast<double>(portion.iterCount_);
+    if (iterations < iterCount) {
+        pixelIntensity =
+            static_cast<double>(iterations) / static_cast<double>(iterCount);
     }
-    return pixelShader(
-        pixelValue.real() / static_cast<double>(portion.ppmResolution_.x),
-        pixelValue.imag() / static_cast<double>(portion.ppmResolution_.y),
-        pixelIntensity);
+    return pixelShader(pixelValue.real(), pixelValue.imag(), pixelIntensity);
+}
+
+
+std::vector<std::uint8_t> ScreenPortion::MandleBrotShader::renderPixel(
+    const ScreenPortion &portion, std::size_t imageX, std::size_t imageY)
+{
+    sf::Vector2<double> pixelCoord(
+        portion.bottomLeft_.x +
+            (static_cast<double>(imageX) * portion.pixelSize_) +
+            portion.pixelSize_ / 2,
+        portion.bottomLeft_.y +
+            (static_cast<double>(imageY) * portion.pixelSize_) +
+            portion.pixelSize_ / 2
+        );
+    return ScreenPortion::MandleBrotShader::renderPixel(pixelCoord,
+        portion.iterCount_);
 }
 
 void ScreenPortion::MandleBrotShader::addPixelToBuffer(
@@ -166,8 +175,10 @@ void ScreenPortion::runRenderer()
     renderBuffer_.clear();
     for (std::size_t yImg = 0; yImg < this->ppmResolution_.y; ++yImg) {
         for (std::size_t xImg = 0; xImg < this->ppmResolution_.x; ++xImg) {
-            MandleBrotShader::addPixelToBuffer(renderBuffer_,
-                MandleBrotShader::renderPixel(*this, xImg, yImg));
+            std::vector<std::uint8_t> renderedPixel =
+                MandleBrotShader::renderPixel(*this, xImg, yImg);
+            renderBuffer_.insert(renderBuffer_.end(),
+                renderedPixel.begin(), renderedPixel.end());
         }
     }
 }

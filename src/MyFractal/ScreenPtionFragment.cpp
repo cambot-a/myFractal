@@ -7,7 +7,7 @@
 
 #include "Fractal/ScreenPortion.hpp"
 #include "Fractal/ScreenPtionFragment.hpp"
-#include "StdEpitech.hpp"
+#include "StdEpitech/Exceptions/FatalException.hpp"
 
 #include <utility>
 #include <vector>
@@ -29,7 +29,52 @@ std::vector<std::uint8_t> ScreenPtionFragment::extractRenderedMemory()
     return extractedRenderedMemory;
 }
 
+ScreenPtionFragment::ScreenPtionIt::ScreenPtionIt(
+    const ScreenPtionFragment &screenPtion) :
+    itLineSize_(screenPtion.lineSize_),
+    itLineIndex_(screenPtion.lineIndex_),
+    itPixelSize_(screenPtion.pixelSize_),
+    itCoord_({screenPtion.startCoord_.x + (screenPtion.pixelSize_ / 2),
+        screenPtion.startCoord_.y + (screenPtion.pixelSize_ / 2)}),
+    itIndex_(0),
+    itSize_(screenPtion.fragmentSize_)
+{}
+
+ScreenPtionFragment::ScreenPtionIt &
+ScreenPtionFragment::ScreenPtionIt::operator++()
+{
+    if (itSize_ <= itIndex_) {
+        throw StdEpitech::FatalException(
+            "incrementing portion position past its size");
+    }
+    if (itLineIndex_ == itLineSize_) {
+        itLineIndex_ = 0;
+        itCoord_.y += itPixelSize_;
+        itCoord_.x -= itPixelSize_ * static_cast<double>(itLineSize_);
+    } else {
+        itCoord_.x += itPixelSize_;
+    }
+    ++itLineIndex_;
+    ++itIndex_;
+    return *this;
+}
+
+bool ScreenPtionFragment::ScreenPtionIt::isPortionEnd()
+{
+    return (itSize_ <= itIndex_);
+}
+
+sf::Vector2<double> ScreenPtionFragment::ScreenPtionIt::getPixelCoords()
+{
+    return itCoord_;
+}
+
 void ScreenPtionFragment::renderFragment()
 {
-    WARN_FEATURE; // todo: fill the renderendmemory member
+    for (ScreenPtionIt i({*this}); not(i.isPortionEnd()); ++i) {
+        std::vector<std::uint8_t> renderedPixel =
+            ScreenPortion::MandleBrotShader::renderPixel(i.getPixelCoords());
+        this->renderedMemory_.insert(renderedMemory_.end(),
+            renderedPixel.begin(), renderedPixel.end());
+    }
 }
