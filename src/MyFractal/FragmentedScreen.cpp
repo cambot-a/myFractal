@@ -100,19 +100,15 @@ std::vector<ScreenPtionFragment> FragmentedScreen::fragmentScreen(
     return fragments;
 }
 
-FragmentedScreen::FragmentedScreen(const ScreenPortion &screen,
-                                   std::shared_ptr<ThreadPool> threadPool)
+FragmentedScreen::FragmentedScreen(const ScreenPortion &screen)
     : screenFragments_(fragmentScreen(screen)),
-      threadPool_(std::move(threadPool)),
       finalRenderSize_(screen.getPpmResolution())
-{
-    WARN_FEATURE;  // todo : push the work and wait until compleition (RAII)
-}
+{}
 
-void FragmentedScreen::postWork()
+void FragmentedScreen::postWork(std::unique_ptr<ThreadPool> &threadPool)
 {
     for (auto &fragment : this->screenFragments_) {
-        this->threadPool_->post([&fragment]() {fragment.renderFragment();});
+        threadPool->post([&fragment]() { fragment.renderFragment(); });
     }
 }
 
@@ -131,11 +127,9 @@ Render FragmentedScreen::defragment()
     return {std::move(renderBuffer), this->finalRenderSize_};
 }
 
-Render FragmentedScreen::render()
+Render FragmentedScreen::render(std::unique_ptr<ThreadPool> &threadPool)
 {
-    const std::vector<std::uint8_t> screenBuffer(
-        this->finalRenderSize_.x * this->finalRenderSize_.y * 3, 0);
-    this->postWork();
-    this->threadPool_->waitForIdle();
+    this->postWork(threadPool);
+    threadPool->waitForIdle();
     return this->defragment();
 }

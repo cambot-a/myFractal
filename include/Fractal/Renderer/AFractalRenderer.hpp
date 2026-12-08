@@ -25,10 +25,10 @@ public:
     virtual ~AFractalRenderer() = default;
 protected:
     [[nodiscard]] ScreenPortion &getScreenPortion();
-    [[nodiscard]] std::shared_ptr<ThreadPool> getThreadPool() const;
+    [[nodiscard]] std::unique_ptr<ThreadPool> &getThreadPool();
 private:
     ScreenPortion screenPortion_;
-    std::shared_ptr<ThreadPool> threadPool_;
+    std::unique_ptr<ThreadPool> threadPool_;
 };
 
 #endif /* AFRACTALRENDERER_HPP_ */

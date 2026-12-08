@@ -17,7 +17,7 @@
 AFractalRenderer::AFractalRenderer(ScreenPortion screenPortion,
                                    std::size_t workerCount)
     : screenPortion_(std::move(screenPortion)),
-      threadPool_(std::make_shared<ThreadPool>(workerCount))
+      threadPool_(std::make_unique<ThreadPool>(workerCount))
 {}
 
 ScreenPortion &AFractalRenderer::getScreenPortion()
@@ -25,7 +25,7 @@ ScreenPortion &AFractalRenderer::getScreenPortion()
     return screenPortion_;
 }
 
-std::shared_ptr<ThreadPool> AFractalRenderer::getThreadPool() const
+std::unique_ptr<ThreadPool> &AFractalRenderer::getThreadPool()
 {
     return threadPool_;
 }
