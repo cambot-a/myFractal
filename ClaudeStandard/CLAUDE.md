@@ -151,6 +151,42 @@ When AI drafted part of a commit, the commit carries a co-author trailer (see
     -   Claude only writes the message: it does not stage, commit or push
         (10.2). It may add one short note when something in the changes
         looks worth checking before committing.
+-   **`CLEANUP`**: when the user's prompt starts with `CLEANUP`, Claude runs
+    the linters and autofixers on the project, corrects the mistakes the
+    autofixers made, and fixes by hand the warnings that are left.
+    -   It lifts the AI usage policy (1) for lint and format fixes only. A
+        fix that would change behaviour, or that needs a design decision, is
+        not applied: Claude lists it in the report and asks.
+    -   Before starting, Claude checks `git status`. If there are uncommitted
+        changes, it says so and asks whether to go on: the autofixes would
+        mix with them in the same diff.
+    -   Runs are expensive: `compile_commands.json` is regenerated with a
+        full rebuild (5.5). Claude keeps them to a minimum, and uses the
+        threaded commands (`run-clang-tidy -j $(nproc)`):
+        1.  **One full run**: `make para_fixall` (rebuild, threaded
+            clang-tidy fixes, then clang-format).
+        2.  **Correct the autofixers' mistakes** in the resulting diff, by
+            hand (Edit, never shell scripts). Known mistakes:
+            -   preprocessor indentation (G3) lost in headers;
+            -   stub methods turned `static`
+                (`readability-convert-member-functions-to-static`), and
+                `static` placed before `[[nodiscard]]`, which does not
+                compile;
+            -   a `std::move` doubled by a fix-it;
+            -   the Epitech file header (G1) reformatted.
+        3.  **Fix the remaining warnings by hand**, from the output of the
+            full run.
+        4.  **Reruns only on what changed**, without `make` (its lint
+            targets trigger the full rebuild again): `run-clang-tidy` with
+            the configured flags (`-config-file=.clang-tidy -p=. -j
+            $(nproc) -quiet`) and the changed `.cpp` files as arguments,
+            `clang-tidy` with the same flags on the changed headers, and
+            `clang-format --dry-run` on the changed sources. Claude stops
+            rerunning when the changed files are clean.
+    -   Claude then reports, in chat: what the autofixers changed, which of
+        their mistakes were corrected, what was fixed by hand, and what is
+        left (with the reason). It does not stage, commit or push; the
+        result is a `style:` commit (6.3) the user makes.
 -   **Claude never changes anything it was not asked to change.** Concerns and
     questions are mentioned in chat, or written in a `*_review.md` file that
     Claude may create at any time without asking, then points the user to.
@@ -794,7 +830,8 @@ Both files start with the Epitech header in `##` comments and the description
 ### 6.3 Workflow
 
 `make lintall` must pass before a commit. `make fixall` applies fixes; the
-result is committed as a `style:` commit ("ran make fixall").
+result is committed as a `style:` commit ("ran make fixall"). The `CLEANUP`
+command (2.1) has Claude run the whole cycle, threaded.
 
 ---
 
