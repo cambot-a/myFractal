@@ -35,6 +35,11 @@ std::optional<JobCallback *> DequePool::steal()
     return this->deque_.getMostLoaded().steal();
 }
 
+bool DequePool::isDone()
+{
+    return (this->deque_.getMostLoaded().size() == 0);
+}
+
 void DequePool::clear()
 {
     allocatedCallbackPointers_.clear();

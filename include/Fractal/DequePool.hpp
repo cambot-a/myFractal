@@ -24,6 +24,7 @@ public:
     void push(JobCallback callback);
     std::optional<JobCallback *> pop(std::size_t dequeIndex);
     std::optional<JobCallback *> steal();
+    bool isDone();
     void clear();
 private:
     std::list<std::unique_ptr<JobCallback>> allocatedCallbackPointers_;

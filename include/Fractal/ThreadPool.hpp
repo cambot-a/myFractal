@@ -13,38 +13,44 @@
     #include <thread>
     #include "Fractal/DequePool.hpp"
     #include "Fractal/JobCallback.hpp"
+    // #include "Fractal/WorkProgressionTracker.hpp"
+    #include <barrier>
+
 
 class ThreadPool
 {
 public:
     explicit ThreadPool(std::size_t workerCount);
-    ~ThreadPool() = default ;
+    ~ThreadPool();
     ThreadPool(const ThreadPool &threadPool) = delete;
     ThreadPool &operator=(const ThreadPool &threadPool) = delete;
     ThreadPool(ThreadPool &&threadPool) = delete;
     ThreadPool &operator=(ThreadPool &&threadPool) = delete;
-    void waitForIdle() const;
+    void waitForIdle();
     void post(const JobCallback &job);
     void start();
     void join();
 private:
-    [[nodiscard]] bool isIdle() const;
     class PoolWorker
     {
     public:
         PoolWorker(std::shared_ptr<DequePool> chaseLevDeques,
-            std::size_t dequeIndex);
+            std::size_t dequeIndex,
+            std::shared_ptr<std::barrier<>> workBarrier);
         void join();
     private:
         void poolWorkerJob();
         bool doJob();
         std::size_t dequeIndex_;
         std::shared_ptr<DequePool> dequePool_;
+        std::shared_ptr<std::barrier<>> workBarrier_;
         std::thread thread_;
     };
     std::shared_ptr<DequePool> chaseLevDeques_;
     std::vector<PoolWorker> workers_;
     std::size_t workerCount_;
+    std::shared_ptr<std::barrier<>> workBarrier_;
+    bool isIdle_{true};
 };
 
 #endif /* THREADPOOL_HPP_ */
