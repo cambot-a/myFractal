@@ -36,6 +36,7 @@ public:
     [[nodiscard]] sf::Vector2<double> getBottomLeft() const;
     [[nodiscard]] sf::Vector2<double> getPortionSize() const;
     [[nodiscard]] sf::Vector2<std::size_t> getPpmResolution() const;
+    [[nodiscard]] std::size_t getIterCount() const;
     [[nodiscard]] Render getRender() const;
     [[nodiscard]] Render render();
     void applyZoom(double zoom);

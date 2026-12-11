@@ -16,7 +16,8 @@ class ScreenPtionFragment
 {
 public:
     ScreenPtionFragment(const ScreenPortion &screen, std::size_t index,
-        std::size_t fragmentSize);
+        std::size_t fragmentSize, std::size_t iterCount =
+        ScreenPortion::MandleBrotShader::START_MANDLEBROT_ITER);
     void renderFragment();
     std::vector<std::uint8_t> extractRenderedMemory();
 private:
@@ -41,6 +42,7 @@ private:
     double pixelSize_;
     sf::Vector2<double> startCoord_;
     std::vector<std::uint8_t> renderedMemory_; // pixel values (=length * 3)
+    std::size_t iterCount_;
 };
 
 #endif /* SCREENPTIONFRAGMENT_HPP_ */

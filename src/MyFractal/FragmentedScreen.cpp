@@ -78,10 +78,10 @@ std::vector<ScreenPtionFragment> FragmentedScreen::fragmentScreen(
         screen.getPpmResolution();
     const std::size_t screenPixelCount =
         screenResolution.x * screenResolution.y;
-    const std::size_t fragmentCount = screenPixelCount %
-        (MAX_FRAGMENT_SIZE - 1);
-    std::size_t fragmentRemainder = screenPixelCount -
-        (fragmentCount * (MAX_FRAGMENT_SIZE - 1));
+    const std::size_t fragmentCount =
+        ceil(static_cast<double>(screenPixelCount) / MAX_FRAGMENT_SIZE);
+    std::size_t fragmentRemainder = screenPixelCount % fragmentCount;
+    std::size_t fragmentSize = floor(screenPixelCount / fragmentCount);
     std::size_t currentFragmentSize = 0;
     std::size_t fragmentIndex = 0;
     // std::vector<ScreenPtionFragment> fragments = {fragmentCount};
@@ -89,12 +89,13 @@ std::vector<ScreenPtionFragment> FragmentedScreen::fragmentScreen(
 
     for (std::size_t i = 0; i < fragmentCount; ++i) {
         if (fragmentRemainder != 0) {
-            currentFragmentSize = MAX_FRAGMENT_SIZE;
+            currentFragmentSize = fragmentSize + 1;
             fragmentRemainder--;
         } else {
-            currentFragmentSize = MAX_FRAGMENT_SIZE - 1;
+            currentFragmentSize = fragmentSize;
         }
-        fragments.emplace_back(screen, fragmentIndex, currentFragmentSize);
+        fragments.emplace_back(screen, fragmentIndex, currentFragmentSize,
+            this->screen_.getIterCount());
         fragmentIndex += currentFragmentSize;
     }
     return fragments;
@@ -107,9 +108,10 @@ FragmentedScreen::FragmentedScreen(ScreenPortion &&screen)
 
 Render FragmentedScreen::defragment()
 {
-    std::vector<std::uint8_t> renderBuffer = std::vector<std::uint8_t>(
-        this->finalRenderSize_.x * this->finalRenderSize_.y * 3);
+    std::vector<std::uint8_t> renderBuffer = {};
 
+    renderBuffer.reserve(
+        this->finalRenderSize_.x * this->finalRenderSize_.y * 3);
     for (auto &fragment : screenFragments_) {
         std::vector<std::uint8_t> bufferFragment = fragment.extractRenderedMemory();
         if (bufferFragment.size() == 0) {

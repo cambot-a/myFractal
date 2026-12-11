@@ -13,13 +13,16 @@
 #include <vector>
 
 ScreenPtionFragment::ScreenPtionFragment(const ScreenPortion &screen,
-    std::size_t index, std::size_t size) : fragmentSize_(size),
+    std::size_t index, std::size_t size, std::size_t iterCount) : fragmentSize_(size),
     lineSize_(screen.getPpmResolution().x),
     lineIndex_(index % lineSize_),
     pixelSize_(screen.getPixelSize()),
     startCoord_(screen.getBottomLeft()),
-    renderedMemory_(fragmentSize_ * 3)
-{}
+    iterCount_(iterCount)
+{
+    startCoord_.y += pixelSize_ * (index / lineSize_);
+    renderedMemory_.reserve(fragmentSize_ * 3);
+}
 
 std::vector<std::uint8_t> ScreenPtionFragment::extractRenderedMemory()
 {
@@ -34,8 +37,8 @@ ScreenPtionFragment::ScreenPtionIt::ScreenPtionIt(
     itLineSize_(screenPtion.lineSize_),
     itLineIndex_(screenPtion.lineIndex_),
     itPixelSize_(screenPtion.pixelSize_),
-    itCoord_({screenPtion.startCoord_.x + (screenPtion.pixelSize_ / 2),
-        screenPtion.startCoord_.y + (screenPtion.pixelSize_ / 2)}),
+    itCoord_({screenPtion.startCoord_.x,
+        screenPtion.startCoord_.y}),
     itIndex_(0),
     itSize_(screenPtion.fragmentSize_)
 {}
@@ -47,7 +50,7 @@ ScreenPtionFragment::ScreenPtionIt::operator++()
         throw StdEpitech::FatalException(
             "incrementing portion position past its size");
     }
-    if (itLineIndex_ == itLineSize_) {
+    if (itLineIndex_ == itLineSize_ - 1) {
         itLineIndex_ = 0;
         itCoord_.y += itPixelSize_;
         itCoord_.x -= itPixelSize_ * static_cast<double>(itLineSize_);
