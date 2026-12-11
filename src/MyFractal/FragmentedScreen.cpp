@@ -77,6 +77,7 @@ Render FragmentedScreen::render(std::unique_ptr<ThreadPool> &threadPool)
     for (auto &fragment : this->screenFragments_) {
         threadPool->post([&fragment]() { fragment.renderFragment(); });
     }
+    threadPool->start();
     threadPool->waitForIdle();
     return this->defragment();
 }

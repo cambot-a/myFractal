@@ -2,29 +2,49 @@
 ** EPITECH PROJECT, 2026
 ** ThreadPool.hpp
 ** File description:
-** ThreadPool
+** declaration of ThreadPool, the workers that run the posted jobs
 */
 
 #ifndef THREADPOOL_HPP_
     #define THREADPOOL_HPP_
     #include <cstddef>
     #include <functional>
-
-using JobCallback = std::function<void()>;
+    #include <memory>
+    #include <thread>
+    #include "Fractal/DequePool.hpp"
+    #include "Fractal/JobCallback.hpp"
 
 class ThreadPool
 {
 public:
     explicit ThreadPool(std::size_t workerCount);
-    ~ThreadPool();
+    ~ThreadPool() = default ;
     ThreadPool(const ThreadPool &threadPool) = delete;
     ThreadPool &operator=(const ThreadPool &threadPool) = delete;
     ThreadPool(ThreadPool &&threadPool) = delete;
     ThreadPool &operator=(ThreadPool &&threadPool) = delete;
-    [[nodiscard]] bool isIdle() const;
     void waitForIdle() const;
     void post(const JobCallback &job);
+    void start();
     void join();
+private:
+    [[nodiscard]] bool isIdle() const;
+    class PoolWorker
+    {
+    public:
+        PoolWorker(std::shared_ptr<DequePool> chaseLevDeques,
+            std::size_t dequeIndex);
+        void join();
+    private:
+        void poolWorkerJob();
+        bool doJob();
+        std::size_t dequeIndex_;
+        std::shared_ptr<DequePool> dequePool_;
+        std::thread thread_;
+    };
+    std::shared_ptr<DequePool> chaseLevDeques_;
+    std::vector<PoolWorker> workers_;
+    std::size_t workerCount_;
 };
 
 #endif /* THREADPOOL_HPP_ */
