@@ -11,6 +11,7 @@
 #include <memory>
 #include <optional>
 #include <utility>
+#include <atomic>
 #include "StdEpitech.hpp"
 
 DequePool::DequePool(std::size_t poolSize) : deque_(poolSize)
@@ -38,6 +39,16 @@ std::optional<JobCallback *> DequePool::steal()
 bool DequePool::isDone()
 {
     return (this->deque_.getMostLoaded().size() == 0);
+}
+
+void DequePool::poison()
+{
+    isPoisonned_.store(true);
+}
+
+bool DequePool::isPoisoned()
+{
+    return isPoisonned_.load();
 }
 
 void DequePool::clear()

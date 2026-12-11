@@ -11,6 +11,7 @@
 #include "Fractal/DequePool.hpp"
 
 #include <cstddef>
+#include <functional>
 #include <memory>
 #include <chrono>
 #include <optional>
@@ -38,7 +39,8 @@ void ThreadPool::post(const JobCallback &job)
 
 void ThreadPool::join()
 {
-    WARN_FEATURE; // threads are infinite for now
+    this->chaseLevDeques_->poison();
+    this->start();
     for (auto &worker : this->workers_) {
         worker.join();
     }
@@ -46,7 +48,6 @@ void ThreadPool::join()
 
 ThreadPool::~ThreadPool()
 {
-    WARN_FEATURE; // my threads NEVER DIE!!! muehehe~
     join();
 }
 
@@ -70,7 +71,7 @@ bool ThreadPool::PoolWorker::doJob()
         job = this->dequePool_->steal();
     }
     if (job) {
-        (*(job.value()))();
+        std::invoke(*job.value());
         return true;
     }
     return !(this->dequePool_->isDone());
@@ -81,6 +82,9 @@ void ThreadPool::PoolWorker::poolWorkerJob()
     for (;;)
     {
         workBarrier_->arrive_and_wait();
+        if (this->dequePool_->isPoisoned()) {
+            break;
+        }
         for (; this->doJob();)
         {}
         workBarrier_->arrive_and_wait();
@@ -107,6 +111,5 @@ void ThreadPool::start()
 
 void ThreadPool::PoolWorker::join()
 {
-    WARN_FEATURE; // threads are IMMORTALLLLLLLL
     this->thread_.join();
 }
