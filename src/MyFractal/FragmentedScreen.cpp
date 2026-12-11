@@ -20,7 +20,6 @@
 #include <memory>
 #include <utility>
 #include <vector>
-#include "Exceptions/FractalException.hpp"
 
 std::vector<ScreenPtionFragment> FragmentedScreen::fragmentScreen(
     const ScreenPortion &screen)

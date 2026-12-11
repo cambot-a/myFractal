@@ -7,15 +7,15 @@
 
 #include "Fractal/DequePool.hpp"
 
+#include "Fractal/JobCallback.hpp"
+
+#include <atomic>
 #include <cstddef>
 #include <memory>
 #include <optional>
 #include <utility>
-#include <atomic>
-#include "StdEpitech.hpp"
 
-DequePool::DequePool(std::size_t poolSize) : deque_(poolSize)
-{}
+DequePool::DequePool(std::size_t poolSize) : deque_(poolSize) {}
 
 void DequePool::push(JobCallback callback)
 {

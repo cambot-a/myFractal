@@ -7,21 +7,21 @@
 
 #include "Fractal/ThreadPool.hpp"
 
-#include "StdEpitech.hpp"
 #include "Fractal/DequePool.hpp"
+#include "Fractal/JobCallback.hpp"
 
+#include <barrier>
 #include <cstddef>
 #include <functional>
 #include <memory>
-#include <chrono>
 #include <optional>
 #include <thread>
 #include <utility>
 
-ThreadPool::ThreadPool(std::size_t workerCount) :
-    chaseLevDeques_(std::make_unique<DequePool>(workerCount)),
-    workerCount_(workerCount),
-    workBarrier_(std::make_shared<std::barrier<>>(workerCount + 1))
+ThreadPool::ThreadPool(std::size_t workerCount)
+    : chaseLevDeques_(std::make_unique<DequePool>(workerCount)),
+      workerCount_(workerCount),
+      workBarrier_(std::make_shared<std::barrier<>>(workerCount + 1))
 {
     workers_.reserve(workerCount);
     for (std::size_t i = 0; i < this->workerCount_; ++i) {
@@ -55,11 +55,10 @@ void ThreadPool::waitForIdle()
 {
     if (this->isIdle_) {
         return;
-    } else {
-        this->workBarrier_->arrive_and_wait();
-        this->chaseLevDeques_->clear();
-        this->isIdle_ = true;
     }
+    this->workBarrier_->arrive_and_wait();
+    this->chaseLevDeques_->clear();
+    this->isIdle_ = true;
     // std::this_thread::sleep_for(std::chrono::milliseconds(5000));
 }
 
@@ -79,23 +78,24 @@ bool ThreadPool::PoolWorker::doJob()
 
 void ThreadPool::PoolWorker::poolWorkerJob()
 {
-    for (;;)
-    {
+    for (;;) {
         workBarrier_->arrive_and_wait();
         if (this->dequePool_->isPoisoned()) {
             break;
         }
-        for (; this->doJob();)
-        {}
+        for (; this->doJob();) {
+        }
         workBarrier_->arrive_and_wait();
     }
 }
 
 ThreadPool::PoolWorker::PoolWorker(std::shared_ptr<DequePool> chaseLevDeques,
-    std::size_t dequeIndex, std::shared_ptr<std::barrier<>> workBarrier) :
-        dequeIndex_(dequeIndex), dequePool_(std::move(chaseLevDeques)),
-        workBarrier_(workBarrier),
-        thread_(&ThreadPool::PoolWorker::poolWorkerJob, this)
+                                   std::size_t dequeIndex,
+                                   std::shared_ptr<std::barrier<>> workBarrier)
+    : dequeIndex_(dequeIndex),
+      dequePool_(std::move(chaseLevDeques)),
+      workBarrier_(std::move(workBarrier)),
+      thread_(&ThreadPool::PoolWorker::poolWorkerJob, this)
 {}
 
 void ThreadPool::start()

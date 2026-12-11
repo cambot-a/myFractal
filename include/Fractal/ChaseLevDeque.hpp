@@ -42,10 +42,10 @@ public:
     // Owner thread only.
     void push(T item)
     {
-        std::int64_t bottom = bottom_.load(std::memory_order_relaxed);
-        std::int64_t top = top_.load(std::memory_order_acquire);
+        const std::int64_t bottom = bottom_.load(std::memory_order_relaxed);
+        const std::int64_t top = top_.load(std::memory_order_acquire);
         Array *arrPtr = array_.load(std::memory_order_relaxed);
-        if (bottom - top > arrPtr->capacity - 1){
+        if (bottom - top > arrPtr->capacity - 1) {
             arrPtr = grow(arrPtr, bottom, top);
         }
         arrPtr->put(bottom, item);
@@ -56,8 +56,8 @@ public:
     // Owner thread only.
     std::optional<T> pop()
     {
-        std::int64_t bottom = bottom_.load(std::memory_order_relaxed) - 1;
-        Array *array = array_.load(std::memory_order_relaxed);
+        const std::int64_t bottom = bottom_.load(std::memory_order_relaxed) - 1;
+        const Array *array = array_.load(std::memory_order_relaxed);
         bottom_.store(bottom, std::memory_order_relaxed);
         std::atomic_thread_fence(std::memory_order_seq_cst);
         std::int64_t top = top_.load(std::memory_order_relaxed);
@@ -68,11 +68,13 @@ public:
         }
         T item = array->get(bottom);
         if (top == bottom) {  // Last item: race against thieves.
-            bool won = top_.compare_exchange_strong(
+            const bool won = top_.compare_exchange_strong(
                     top, top + 1, std::memory_order_seq_cst,
                     std::memory_order_relaxed);
             bottom_.store(bottom + 1, std::memory_order_relaxed);
-            if (!won) return std::nullopt;
+            if (!won) {
+                return std::nullopt;
+            }
         }
         return item;
     }
@@ -81,10 +83,12 @@ public:
     std::optional<T> steal() {
         std::int64_t top = top_.load(std::memory_order_acquire);
         std::atomic_thread_fence(std::memory_order_seq_cst);
-        std::int64_t bottom = bottom_.load(std::memory_order_acquire);
-        if (top >= bottom) return std::nullopt;
+        const std::int64_t bottom = bottom_.load(std::memory_order_acquire);
+        if (top >= bottom) {
+            return std::nullopt;
+        }
 
-        Array* array = array_.load(std::memory_order_acquire);
+        const Array *array = array_.load(std::memory_order_acquire);
         T item = array->get(top);
         if (!top_.compare_exchange_strong(top, top + 1,
             std::memory_order_seq_cst, std::memory_order_relaxed)) {
@@ -108,23 +112,23 @@ private:
             : capacity(cap), mask(cap - 1), slots(new std::atomic<T>[cap])
         {}
 
-        void put(std::int64_t i, T v)
+        void put(std::int64_t index, T value)
         {
-            slots[i & mask].store(v, std::memory_order_relaxed);
+            slots[index & mask].store(value, std::memory_order_relaxed);
         }
 
-        T get(std::int64_t i) const
+        [[nodiscard]] T get(std::int64_t index) const
         {
-            return slots[i & mask].load(std::memory_order_relaxed);
+            return slots[index & mask].load(std::memory_order_relaxed);
         }
         std::int64_t capacity;
         std::int64_t mask;
         std::unique_ptr<std::atomic<T>[]> slots;
     };
 
-    Array* grow(Array* old, std::int64_t b, std::int64_t t) {
+    Array *grow(Array *old, std::int64_t bottom, std::int64_t top) {
         auto *bigger = new Array(old->capacity * 2);
-        for (std::int64_t i = t; i < b; ++i) {
+        for (std::int64_t i = top; i < bottom; ++i) {
             bigger->put(i, old->get(i));
         }
         // A thief may still be reading `old`: retire it instead of deleting it.
