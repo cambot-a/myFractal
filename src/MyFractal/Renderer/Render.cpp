@@ -8,6 +8,7 @@
 #include "Fractal/Renderer/Render.hpp"
 
 #include "Exceptions/ImageWriteException.hpp"
+#include "Fractal/ScreenPortion.hpp"
 
 #include <SFML/System/Vector2.hpp>
 #include <cstddef>
@@ -38,12 +39,15 @@ void Render::generatePPM(const std::string &filename)
 {
     std::ofstream imageStream(filename + ".ppm", std::ios::trunc);
     std::size_t rgbIndex = 0;
+    std::size_t globalIndex = 0;
 
     if (!imageStream) {
         throw ImageWriteException("could not open image stream");
     }
     imageStream << std::string(PPM_FORMAT) << "\n"
-                << imageSize_.x << " " << imageSize_.y << " " << PPM_COLOR_DEPTH
+                << imageSize_.x << " " << imageSize_.y << " "
+                << static_cast<unsigned int>(
+                       ScreenPortion::MandleBrotShader::COLOR_DEPTH)
                 << "\n";
     for (auto byte : imageBytes_) {
         imageStream << static_cast<int>(byte);
@@ -51,9 +55,18 @@ void Render::generatePPM(const std::string &filename)
             imageStream << "\n";
             rgbIndex = 0;
         } else {
+            ++rgbIndex;
             imageStream << " ";
         }
-        rgbIndex++;
+        ++globalIndex;
+    }
+    for (; globalIndex < this->imageSize_.x * imageSize_.y * 3; ++globalIndex) {
+        imageStream << static_cast<int>(PLACEHOLDER_COLOR.x);
+        imageStream << " ";
+        imageStream << static_cast<int>(PLACEHOLDER_COLOR.y);
+        imageStream << " ";
+        imageStream << static_cast<int>(PLACEHOLDER_COLOR.z);
+        imageStream << "\n";
     }
     imageStream.close();
 }

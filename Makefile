@@ -53,6 +53,8 @@ DEBUG_CXXFLAGS += -g3 --coverage
 DEBUG_LDLIBS	=	-lcriterion
 GCOVR_OUT	=	.coverage.txt
 DEBUG_OBJ	=	$(addprefix $(DEBUG_OBJ_DIR)/, $(OBJ))
+#	debug objects without any main, linked with the tests
+DEBUG_TEST_OBJ	=	$(filter-out %/main.o, $(DEBUG_OBJ))
 TEST_SRC	=	$(sort $(shell find ./tests -type f -name '*.cpp'))
 TESTS_BIN	=	crit_tests
 
@@ -146,11 +148,10 @@ debug_re: debug_fclean debug
 
 # criterion
 $(TESTS_BIN): LDLIBS += $(DEBUG_LDLIBS)
-$(TESTS_BIN): DEBUG_OBJ :=	\
-	$(filter-out $(DEBUG_OBJ_DIR)/src/main.o, $(DEBUG_OBJ))
-$(TESTS_BIN):	$(DEBUG_OBJ) $(TEST_SRC)
+$(TESTS_BIN):	$(DEBUG_TEST_OBJ) $(TEST_SRC)
 	$(CXX) $(LDFLAGS) $(CPPFLAGS) $(DEBUG_CPPFLAGS) $(CXXFLAGS)	\
-		$(DEBUG_CXXFLAGS) -o $(TESTS_BIN) $(DEBUG_OBJ) $(TEST_SRC) $(LDLIBS)
+		$(DEBUG_CXXFLAGS) -o $(TESTS_BIN) $(DEBUG_TEST_OBJ) $(TEST_SRC)	\
+		$(LDLIBS)
 
 # coverage
 $(GCOVR_OUT): $(TESTS_BIN)

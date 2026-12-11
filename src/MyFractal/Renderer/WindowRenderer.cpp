@@ -38,7 +38,7 @@ WindowRenderer::WindowRenderer(ScreenPortion screenPortion,
            {sf::Keyboard::Escape, [this]() { window_.close(); }}})
 {
     sf::Vector2<std::size_t> const winSize =
-        this->getScreenPortion().getPpmResolution();
+        this->getFragmentedScreenPortion().getPpmResolution();
     if (!texture_.create(winSize.x, winSize.y)) {
         throw std::runtime_error("could not create the window texture");
     }
@@ -51,7 +51,7 @@ WindowRenderer::WindowRenderer(ScreenPortion screenPortion,
 sf::VideoMode WindowRenderer::getVideoMode()
 {
     sf::Vector2<std::size_t> const winSize =
-        this->getScreenPortion().getPpmResolution();
+        this->getFragmentedScreenPortion().getPpmResolution();
     return {static_cast<unsigned>(winSize.x), static_cast<unsigned>(winSize.y)};
 }
 
@@ -79,8 +79,7 @@ void WindowRenderer::runRenderer()
 
 void WindowRenderer::renderFrame()
 {
-    std::vector<std::uint8_t> rgbFrame =
-        this->getScreenPortion().render().getBytes();
+    std::vector<std::uint8_t> rgbFrame = this->render().getBytes();
     rgbaFrame_.clear();
     for (std::size_t i = 0; i < rgbFrame.size(); i += 3) {
         rgbaFrame_.insert(rgbaFrame_.end(), {rgbFrame[i], rgbFrame[i + 1],
@@ -103,23 +102,23 @@ void WindowRenderer::discardPendingEvents()
 
 void WindowRenderer::move(double factorX, double factorY)
 {
-    ScreenPortion &screen = this->getScreenPortion();
-    sf::Vector2<double> moveVector = screen.getPortionSize();
+    sf::Vector2<double> moveVector =
+        this->getFragmentedScreenPortion().getPortionSize();
 
     moveVector = {moveVector.x * factorX, moveVector.y * factorY};
-    screen.applyMove(moveVector);
+    this->getFragmentedScreenPortion().applyMove(moveVector);
     renderFrame();
 }
 
 void WindowRenderer::zoom(double factor)
 {
-    this->getScreenPortion().applyZoom(factor);
+    this->getFragmentedScreenPortion().applyZoom(factor);
     renderFrame();
 }
 
 void WindowRenderer::iter(int increment)
 {
-    this->getScreenPortion().incrementIter(increment);
+    this->getFragmentedScreenPortion().incrementIter(increment);
     renderFrame();
 }
 
