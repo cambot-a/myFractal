@@ -134,7 +134,7 @@ private:
     }
     alignas(DEFAULT_FALSE_SHARING_ALIGNAS) std::atomic<std::int64_t> top_{0};
     alignas(DEFAULT_FALSE_SHARING_ALIGNAS) std::atomic<std::int64_t> bottom_{0};
-    alignas(DEFAULT_FALSE_SHARING_ALIGNAS) std::atomic<Array*> array_;
+    alignas(DEFAULT_FALSE_SHARING_ALIGNAS) std::atomic<Array *> array_;
     std::vector<std::unique_ptr<Array>> garbage_;  // Owner only.
 };
 
