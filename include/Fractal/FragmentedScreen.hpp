@@ -34,6 +34,16 @@ private:
         QUAD1,
         QUAD2
     };
+    /**
+     * \def MAX_FRAGMENT_SIZE
+     *
+     * @brief the maximum pixels allocated per thread task
+     *
+     * This constant is used to divide the tasks given to the threads,
+     *
+     * @note If set to 0, throws a FractalException upon first use
+     *
+     */
     static inline const std::size_t MAX_FRAGMENT_SIZE = 82944U;
     static std::vector<ScreenPtionFragment> fragmentScreen(
         const ScreenPortion &screen);

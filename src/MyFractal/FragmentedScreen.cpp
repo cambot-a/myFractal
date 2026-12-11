@@ -20,6 +20,7 @@
 #include <memory>
 #include <utility>
 #include <vector>
+#include "Exceptions/FractalException.hpp"
 
 std::vector<ScreenPtionFragment> FragmentedScreen::fragmentScreen(
     const ScreenPortion &screen)
@@ -28,6 +29,9 @@ std::vector<ScreenPtionFragment> FragmentedScreen::fragmentScreen(
         screen.getPpmResolution();
     const std::size_t screenPixelCount =
         screenResolution.x * screenResolution.y;
+    if (MAX_FRAGMENT_SIZE == 0) {
+        throw FractalException("division by zero");
+    }
     const std::size_t fragmentCount =
         ceil(static_cast<double>(screenPixelCount) / MAX_FRAGMENT_SIZE);
     std::size_t fragmentRemainder = screenPixelCount % fragmentCount;
