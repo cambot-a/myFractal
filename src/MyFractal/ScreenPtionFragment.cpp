@@ -5,22 +5,26 @@
 ** ScreenPtionFragment
 */
 
-#include "Fractal/ScreenPortion.hpp"
 #include "Fractal/ScreenPtionFragment.hpp"
+
+#include "Fractal/ScreenPortion.hpp"
 #include "StdEpitech/Exceptions/FatalException.hpp"
 
+#include <SFML/System/Vector2.hpp>
+#include <cstddef>
+#include <cstdint>
 #include <utility>
 #include <vector>
 
 ScreenPtionFragment::ScreenPtionFragment(const ScreenPortion &screen,
-    std::size_t index, std::size_t size) :
-    fragmentSize_(size),
-    lineSize_(screen.getPpmResolution().x),
-    lineIndex_(index % lineSize_),
-    lineRow_(index / lineSize_),
-    pixelSize_(screen.getPixelSize()),
-    startCoord_(screen.getBottomLeft()),
-    iterCount_(screen.getIterCount())
+                                         std::size_t index, std::size_t size)
+    : fragmentSize_(size),
+      lineSize_(screen.getPpmResolution().x),
+      lineIndex_(index % lineSize_),
+      lineRow_(index / lineSize_),
+      pixelSize_(screen.getPixelSize()),
+      startCoord_(screen.getBottomLeft()),
+      iterCount_(screen.getIterCount())
 {
     renderedMemory_.reserve(fragmentSize_ * 3);
 }
@@ -34,14 +38,13 @@ std::vector<std::uint8_t> ScreenPtionFragment::extractRenderedMemory()
 }
 
 ScreenPtionFragment::ScreenPtionIt::ScreenPtionIt(
-    const ScreenPtionFragment &screenPtion) :
-    itLineSize_(screenPtion.lineSize_),
-    itLineIndex_(screenPtion.lineIndex_),
-    itLineRow_(screenPtion.lineRow_),
-    itPixelSize_(screenPtion.pixelSize_),
-    itOrigin_(screenPtion.startCoord_),
-    itIndex_(0),
-    itSize_(screenPtion.fragmentSize_)
+    const ScreenPtionFragment &screenPtion)
+    : itLineSize_(screenPtion.lineSize_),
+      itLineIndex_(screenPtion.lineIndex_),
+      itLineRow_(screenPtion.lineRow_),
+      itPixelSize_(screenPtion.pixelSize_),
+      itOrigin_(screenPtion.startCoord_),
+      itSize_(screenPtion.fragmentSize_)
 {}
 
 ScreenPtionFragment::ScreenPtionIt &
@@ -61,15 +64,15 @@ ScreenPtionFragment::ScreenPtionIt::operator++()
     return *this;
 }
 
-bool ScreenPtionFragment::ScreenPtionIt::isPortionEnd()
+bool ScreenPtionFragment::ScreenPtionIt::isPortionEnd() const
 {
     return (itSize_ <= itIndex_);
 }
 
-sf::Vector2<double> ScreenPtionFragment::ScreenPtionIt::getPixelCoords()
+sf::Vector2<double> ScreenPtionFragment::ScreenPtionIt::getPixelCoords() const
 {
     return {itOrigin_.x + (static_cast<double>(itLineIndex_) * itPixelSize_),
-        itOrigin_.y + (static_cast<double>(itLineRow_) * itPixelSize_)};
+            itOrigin_.y + (static_cast<double>(itLineRow_) * itPixelSize_)};
 }
 
 void ScreenPtionFragment::renderFragment()
@@ -77,8 +80,8 @@ void ScreenPtionFragment::renderFragment()
     for (ScreenPtionIt i({*this}); not(i.isPortionEnd()); ++i) {
         std::vector<std::uint8_t> renderedPixel =
             ScreenPortion::MandleBrotShader::renderPixel(i.getPixelCoords(),
-                this->iterCount_);
-        this->renderedMemory_.insert(renderedMemory_.end(),
-            renderedPixel.begin(), renderedPixel.end());
+                                                         this->iterCount_);
+        this->renderedMemory_.insert(
+            renderedMemory_.end(), renderedPixel.begin(), renderedPixel.end());
     }
 }

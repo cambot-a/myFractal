@@ -21,7 +21,7 @@ ThreadPool::~ThreadPool()
     WARN_FEATURE;  // todo: ~ThreadPool
 }
 
-void ThreadPool::post(JobCallback job)
+void ThreadPool::post(const JobCallback &job)
 {
     WARN_FEATURE;  // todo: ThreadPool::post
     job();

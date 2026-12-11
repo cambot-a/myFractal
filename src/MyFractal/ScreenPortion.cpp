@@ -21,12 +21,13 @@
 #include <cstdint>
 #include <ostream>
 #include <utility>
+#include <vector>
 
 ScreenPortion::ScreenPortion(const sf::Vector2<std::size_t> &ppmResolution)
     : ppmResolution_(ppmResolution),
-      pixelSize_(MandleBrotShader::MAX_MANDLEBROT_DERIV * 2 /
-                 static_cast<double>(std::min(ppmResolution.x,
-                                              ppmResolution.y)))
+      pixelSize_(
+          MandleBrotShader::MAX_MANDLEBROT_DERIV * 2 /
+          static_cast<double>(std::min(ppmResolution.x, ppmResolution.y)))
 {
     bottomLeft_ = center_ - (getPortionSize() / 2.0);
     renderBuffer_.reserve(ppmResolution.x * ppmResolution.y * 3);
@@ -34,8 +35,8 @@ ScreenPortion::ScreenPortion(const sf::Vector2<std::size_t> &ppmResolution)
 }
 
 ScreenPortion::ScreenPortion(const ScreenPortion &portionToTranslate,
-    sf::Vector2<double> bottomLeft,
-    sf::Vector2<std::size_t> ppmResolution)
+                             sf::Vector2<double> bottomLeft,
+                             sf::Vector2<std::size_t> ppmResolution)
     : ScreenPortion(portionToTranslate, -1)
 {
     bottomLeft_ = bottomLeft;
@@ -108,8 +109,11 @@ void ScreenPortion::applyMove(sf::Vector2<double> move)
 
 void ScreenPortion::incrementIter(int increment)
 {
-    if (increment < 0 && std::cmp_greater(-increment,
-        iterCount_ - ScreenPortion::MandleBrotShader::MIN_MANDLEBROT_ITER)) {
+    if (increment < 0 &&
+        std::cmp_greater(
+            -increment,
+            iterCount_ -
+                ScreenPortion::MandleBrotShader::MIN_MANDLEBROT_ITER)) {
         this->iterCount_ = ScreenPortion::MandleBrotShader::MIN_MANDLEBROT_ITER;
     } else {
         this->iterCount_ += increment;
@@ -130,8 +134,7 @@ std::vector<std::uint8_t> ScreenPortion::MandleBrotShader::pixelShader(
 }
 
 std::vector<std::uint8_t> ScreenPortion::MandleBrotShader::renderPixel(
-                                                 sf::Vector2<double> coord,
-                                                 std::size_t iterCount)
+    sf::Vector2<double> coord, std::size_t iterCount)
 {
     const std::complex<double> pixelValue(coord.x, coord.y);
     double pixelIntensity = 0.0F;
@@ -149,18 +152,16 @@ std::vector<std::uint8_t> ScreenPortion::MandleBrotShader::renderPixel(
     return pixelShader(pixelValue.real(), pixelValue.imag(), pixelIntensity);
 }
 
-
 std::vector<std::uint8_t> ScreenPortion::MandleBrotShader::renderPixel(
     const ScreenPortion &portion, std::size_t imageX, std::size_t imageY)
 {
-    sf::Vector2<double> pixelCoord(
+    const sf::Vector2<double> pixelCoord(
         portion.bottomLeft_.x +
             (static_cast<double>(imageX) * portion.pixelSize_),
         portion.bottomLeft_.y +
-            (static_cast<double>(imageY) * portion.pixelSize_)
-        );
+            (static_cast<double>(imageY) * portion.pixelSize_));
     return ScreenPortion::MandleBrotShader::renderPixel(pixelCoord,
-        portion.iterCount_);
+                                                        portion.iterCount_);
 }
 
 void ScreenPortion::MandleBrotShader::addPixelToBuffer(
@@ -176,8 +177,8 @@ void ScreenPortion::runRenderer()
         for (std::size_t xImg = 0; xImg < this->ppmResolution_.x; ++xImg) {
             std::vector<std::uint8_t> renderedPixel =
                 MandleBrotShader::renderPixel(*this, xImg, yImg);
-            renderBuffer_.insert(renderBuffer_.end(),
-                renderedPixel.begin(), renderedPixel.end());
+            renderBuffer_.insert(renderBuffer_.end(), renderedPixel.begin(),
+                                 renderedPixel.end());
         }
     }
 }

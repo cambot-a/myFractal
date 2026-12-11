@@ -8,7 +8,8 @@
 #ifndef SCREENPTIONFRAGMENT_HPP_
     #define SCREENPTIONFRAGMENT_HPP_
     #include "Fractal/ScreenPortion.hpp"
-    #include "Fractal/ThreadPool.hpp"
+    #include <SFML/System/Vector2.hpp>
+    #include <cstddef>
     #include <cstdint>
     #include <vector>
 
@@ -23,17 +24,17 @@ private:
     class ScreenPtionIt
     {
     public:
-        ScreenPtionIt(const ScreenPtionFragment &screenPtion);
+        explicit ScreenPtionIt(const ScreenPtionFragment &screenPtion);
         ScreenPtionIt &operator++();
-        bool isPortionEnd();
-        sf::Vector2<double> getPixelCoords();
+        [[nodiscard]] bool isPortionEnd() const;
+        [[nodiscard]] sf::Vector2<double> getPixelCoords() const;
     private:
         std::size_t itLineSize_;
         std::size_t itLineIndex_;
         std::size_t itLineRow_;
         double itPixelSize_;
         sf::Vector2<double> itOrigin_;
-        std::size_t itIndex_;
+        std::size_t itIndex_{0};
         std::size_t itSize_;
     };
     std::size_t fragmentSize_;
@@ -42,7 +43,7 @@ private:
     std::size_t lineRow_;
     double pixelSize_;
     sf::Vector2<double> startCoord_;
-    std::vector<std::uint8_t> renderedMemory_; // pixel values (=length * 3)
+    std::vector<std::uint8_t> renderedMemory_;
     std::size_t iterCount_;
 };
 

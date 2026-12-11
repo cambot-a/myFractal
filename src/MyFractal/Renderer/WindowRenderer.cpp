@@ -79,8 +79,7 @@ void WindowRenderer::runRenderer()
 
 void WindowRenderer::renderFrame()
 {
-    std::vector<std::uint8_t> rgbFrame =
-        this->render().getBytes();
+    std::vector<std::uint8_t> rgbFrame = this->render().getBytes();
     rgbaFrame_.clear();
     for (std::size_t i = 0; i < rgbFrame.size(); i += 3) {
         rgbaFrame_.insert(rgbaFrame_.end(), {rgbFrame[i], rgbFrame[i + 1],
