@@ -39,6 +39,7 @@ void Render::generatePPM(const std::string &filename)
 {
     std::ofstream imageStream(filename + ".ppm", std::ios::trunc);
     std::size_t rgbIndex = 0;
+    std::size_t globalIndex = 0;
 
     if (!imageStream) {
         throw ImageWriteException("could not open image stream");
@@ -54,9 +55,18 @@ void Render::generatePPM(const std::string &filename)
             imageStream << "\n";
             rgbIndex = 0;
         } else {
+            ++rgbIndex;
             imageStream << " ";
         }
-        rgbIndex++;
+        ++globalIndex;
+    }
+    for (; globalIndex < this->imageSize_.x * imageSize_.y * 3; ++globalIndex) {
+        imageStream << static_cast<int>(PLACEHOLDER_COLOR.x);
+        imageStream << " ";
+        imageStream << static_cast<int>(PLACEHOLDER_COLOR.y);
+        imageStream << " ";
+        imageStream << static_cast<int>(PLACEHOLDER_COLOR.z);
+        imageStream << "\n";
     }
     imageStream.close();
 }

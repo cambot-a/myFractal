@@ -94,8 +94,7 @@ std::vector<ScreenPtionFragment> FragmentedScreen::fragmentScreen(
         } else {
             currentFragmentSize = fragmentSize;
         }
-        fragments.emplace_back(screen, fragmentIndex, currentFragmentSize,
-            this->screen_.getIterCount());
+        fragments.emplace_back(screen, fragmentIndex, currentFragmentSize);
         fragmentIndex += currentFragmentSize;
     }
     return fragments;

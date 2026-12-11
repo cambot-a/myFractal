@@ -11,18 +11,17 @@
 
 #include <utility>
 #include <vector>
-#include <cmath>
 
 ScreenPtionFragment::ScreenPtionFragment(const ScreenPortion &screen,
-    std::size_t index, std::size_t size, std::size_t iterCount) :
+    std::size_t index, std::size_t size) :
     fragmentSize_(size),
     lineSize_(screen.getPpmResolution().x),
     lineIndex_(index % lineSize_),
+    lineRow_(index / lineSize_),
     pixelSize_(screen.getPixelSize()),
     startCoord_(screen.getBottomLeft()),
-    iterCount_(iterCount)
+    iterCount_(screen.getIterCount())
 {
-    startCoord_.y += pixelSize_ * floor(index / lineSize_);
     renderedMemory_.reserve(fragmentSize_ * 3);
 }
 
@@ -38,9 +37,9 @@ ScreenPtionFragment::ScreenPtionIt::ScreenPtionIt(
     const ScreenPtionFragment &screenPtion) :
     itLineSize_(screenPtion.lineSize_),
     itLineIndex_(screenPtion.lineIndex_),
+    itLineRow_(screenPtion.lineRow_),
     itPixelSize_(screenPtion.pixelSize_),
-    itCoord_({screenPtion.startCoord_.x + screenPtion.pixelSize_ * itLineIndex_,
-        screenPtion.startCoord_.y}),
+    itOrigin_(screenPtion.startCoord_),
     itIndex_(0),
     itSize_(screenPtion.fragmentSize_)
 {}
@@ -54,11 +53,9 @@ ScreenPtionFragment::ScreenPtionIt::operator++()
     }
     if (itLineIndex_ == itLineSize_ - 1) {
         itLineIndex_ = 0;
-        itCoord_.y += itPixelSize_;
-        itCoord_.x -= itPixelSize_ * static_cast<double>(itLineSize_ - 1);
+        ++itLineRow_;
     } else {
         ++itLineIndex_;
-        itCoord_.x += itPixelSize_;
     }
     ++itIndex_;
     return *this;
@@ -71,7 +68,8 @@ bool ScreenPtionFragment::ScreenPtionIt::isPortionEnd()
 
 sf::Vector2<double> ScreenPtionFragment::ScreenPtionIt::getPixelCoords()
 {
-    return itCoord_;
+    return {itOrigin_.x + (static_cast<double>(itLineIndex_) * itPixelSize_),
+        itOrigin_.y + (static_cast<double>(itLineRow_) * itPixelSize_)};
 }
 
 void ScreenPtionFragment::renderFragment()
