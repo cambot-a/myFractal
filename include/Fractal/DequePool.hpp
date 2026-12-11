@@ -10,6 +10,7 @@
     #include "Fractal/ChaseLevDeque.hpp"
     #include "Fractal/DequeArray.hpp"
     #include <list>
+    #include <atomic>
     #include "Fractal/JobCallback.hpp"
 
 class DequePool
@@ -25,10 +26,13 @@ public:
     std::optional<JobCallback *> pop(std::size_t dequeIndex);
     std::optional<JobCallback *> steal();
     bool isDone();
+    bool isPoisoned();
+    void poison();
     void clear();
 private:
     std::list<std::unique_ptr<JobCallback>> allocatedCallbackPointers_;
     DequeArray<JobCallback *> deque_;
+    std::atomic<bool> isPoisonned_{false};
 };
 
 #endif /* DEQUEPOOL_HPP_ */
