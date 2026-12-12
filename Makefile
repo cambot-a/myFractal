@@ -47,6 +47,7 @@ RUN_CLANG_TIDY_FLAGS	=	\
 CLANG_FORMAT	=	clang-format
 
 #             ~~~~~~~~~~~~~~~~~~~~~~~ debug ~~~~~~~~~~~~~~~~~~~~~~~~            
+DEBUG_BIN	=	$(BIN).debug
 DEBUG_OBJ_DIR	=	debugObjs
 DEBUG_CPPFLAGS += -DDEBUG
 DEBUG_CXXFLAGS += -g3 --coverage
@@ -57,6 +58,18 @@ DEBUG_OBJ	=	$(addprefix $(DEBUG_OBJ_DIR)/, $(OBJ))
 DEBUG_TEST_OBJ	=	$(filter-out %/main.o, $(DEBUG_OBJ))
 TEST_SRC	=	$(sort $(shell find ./tests -type f -name '*.cpp'))
 TESTS_BIN	=	crit_tests
+
+#             ~~~~~~~~~~~~~~~~~~~~~~~ debug Tsan ~~~~~~~~~~~~~~~~~~~
+TSAN_BIN	=	$(BIN).tsan
+TSAN_DEBUG_OBJ_DIR	=	tsanDebugObjs
+TSAN_DEBUG_CXXFLAGS += $(DEBUG_CXXFLAGS) -fsanitize=thread
+TSAN_DEBUG_OBJ	=	$(addprefix $(TSAN_DEBUG_OBJ_DIR)/, $(OBJ))
+
+#             ~~~~~~~~~~~~~~~~~~~~~~~ debug Asan ~~~~~~~~~~~~~~~~~~~
+AUBSAN_BIN	=	$(BIN).aubsan
+AUBSAN_DEBUG_OBJ_DIR	=	aubsanDebugObjs
+AUBSAN_DEBUG_CXXFLAGS += $(DEBUG_CXXFLAGS) -fsanitize=address,undefined
+AUBSAN_DEBUG_OBJ	=	$(addprefix $(AUBSAN_DEBUG_OBJ_DIR)/, $(OBJ))
 
 ## ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ RECIPES ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -104,7 +117,7 @@ mostlyclean:	# Like 'clean', but refrains from deleting a few files that
 
 clean: mostlyclean
 
-fclean: clean docs_fclean debug_fclean
+fclean: clean docs_fclean debug_fclean allsan_fclean
 	$(RM) $(BIN) compile_commands.json
 
 #             ~~~~~~~~~~~~~~~~~~~~~~~ binaries ~~~~~~~~~~~~~~~~~~~~~            
@@ -113,10 +126,52 @@ $(BIN): $(OBJ)
 	$(CXX) $(LDFLAGS) $(CPPFLAGS) $(CXXFLAGS)	\
 		-o $(BIN) $(OBJ) $(LDLIBS)
 
-$(BIN).debug: $(DEBUG_OBJ)
+$(DEBUG_BIN): $(DEBUG_OBJ)
 	$(CXX) $(LDFLAGS) $(CPPFLAGS) $(DEBUG_CPPFLAGS) $(CXXFLAGS)	\
-		$(DEBUG_CXXFLAGS) -o $(BIN).debug	\
+		$(DEBUG_CXXFLAGS) -o $(DEBUG_BIN)	\
 		$(DEBUG_OBJ) $(LDLIBS)
+
+#             ~~~~~~~~~~~~~~~~~~~~~~~ sanitizers ~~~~~~~~~~~~~~~~~~~~~
+
+$(TSAN_DEBUG_OBJ_DIR)/%.o: CPPFLAGS += $(DEBUG_CPPFLAGS)
+$(TSAN_DEBUG_OBJ_DIR)/%.o: CXXFLAGS += $(TSAN_DEBUG_CXXFLAGS)
+$(TSAN_DEBUG_OBJ_DIR)/%.o: %.cpp
+	@mkdir -p $(@D)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c -o $@ $<
+
+$(AUBSAN_DEBUG_OBJ_DIR)/%.o: CPPFLAGS += $(DEBUG_CPPFLAGS)
+$(AUBSAN_DEBUG_OBJ_DIR)/%.o: CXXFLAGS += $(AUBSAN_DEBUG_CXXFLAGS)
+$(AUBSAN_DEBUG_OBJ_DIR)/%.o: %.cpp
+	@mkdir -p $(@D)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c -o $@ $<
+
+$(TSAN_BIN): $(TSAN_DEBUG_OBJ)
+	$(CXX) $(LDFLAGS) $(CPPFLAGS) $(DEBUG_CPPFLAGS) $(CXXFLAGS)	\
+		$(TSAN_DEBUG_CXXFLAGS) -o $(TSAN_BIN)	\
+		$(TSAN_DEBUG_OBJ) $(LDLIBS)
+
+$(AUBSAN_BIN): $(AUBSAN_DEBUG_OBJ)
+	$(CXX) $(LDFLAGS) $(CPPFLAGS) $(DEBUG_CPPFLAGS) $(CXXFLAGS)	\
+		$(AUBSAN_DEBUG_CXXFLAGS) -o $(AUBSAN_BIN)	\
+		$(AUBSAN_DEBUG_OBJ) $(LDLIBS)
+
+aubsan: $(AUBSAN_BIN)
+	./$(AUBSAN_BIN)
+
+tsan: $(TSAN_BIN)
+	setarch $(uname -m) -R ./$(TSAN_BIN) -i out -d 200,150 -t 4
+
+allsan: aubsan tsan
+
+allsan_clean:
+	$(RM) -r $(TSAN_BIN)
+	$(RM) -r $(AUBSAN_BIN)
+
+allsan_fclean: allsan_clean
+	$(RM) -r $(TSAN_DEBUG_OBJ_DIR)
+	$(RM) -r $(AUBSAN_DEBUG_OBJ_DIR)
+
+allsan_re: allsan_fclean allsan
 
 #             ~~~~~~~~~~~~~~~~~~~~~~ libraries ~~~~~~~~~~~~~~~~~~~~~            
 
@@ -137,10 +192,10 @@ debug_clean:
 	$(RM) -r $(DEBUG_OBJ_DIR)
 
 debug_fclean: debug_clean
-	$(RM) $(BIN).debug $(TESTS_BIN)
+	$(RM) $(DEBUG_BIN) $(TESTS_BIN)
 	$(RM) $(TESTS_BIN)-*.gcda $(TESTS_BIN)-*.gcno
 
-debug: $(BIN).debug
+debug: $(DEBUG_BIN)
 
 debug_re: debug_fclean debug
 
@@ -177,6 +232,6 @@ docs_re: docs_fclean docs
 .PHONY: all clean debug docs docs_fclean docs_re fclean fixall formatfix	\
 		formatlint libs lintall mostlyclean re tests_run tidyfix tidylint 	\
 		debug_clean debug_fclean debug_re para_tidylint para_tidyfix		\
-		para_fixall
+		para_fixall allsan aubsan tsan
 
 .NOTPARALLEL: re lintall fixall para_fixall

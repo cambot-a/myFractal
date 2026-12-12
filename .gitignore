@@ -1,6 +1,8 @@
 # Binaries
 myFractal
 myFractal.debug
+myFractal.tsan
+myFractal.aubsan
 crit_tests
 
 # Program-specific files
